@@ -1,0 +1,28 @@
+{
+ "tourCompletCm": 220,
+ "facteurEtirementMax": 2,
+ "note": "Limite prudente choisie par le coach (2 fois la longueur au repos), faute de limite fabricant.",
+ "bandes": [
+  {
+   "id": "leger",
+   "nom": "Léger",
+   "livres": "0 à 15 lb",
+   "kg": "0 à 7 kg",
+   "couleur": ""
+  },
+  {
+   "id": "moyen",
+   "nom": "Moyen",
+   "livres": "15 à 25 lb",
+   "kg": "7 à 11 kg",
+   "couleur": ""
+  },
+  {
+   "id": "fort",
+   "nom": "Fort",
+   "livres": "25 à 50 lb",
+   "kg": "11 à 23 kg",
+   "couleur": ""
+  }
+ ]
+}

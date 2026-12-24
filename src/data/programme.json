@@ -1,0 +1,658 @@
+{
+ "jours": [
+  1,
+  3,
+  5
+ ],
+ "semainesAllegees": [
+  6,
+  12,
+  18,
+  24
+ ],
+ "phases": [
+  {
+   "id": 1,
+   "nom": "Apprentissage",
+   "semaines": [
+    1,
+    4
+   ],
+   "series": 2,
+   "reserve": "3 à 4",
+   "repos": 75,
+   "tempo": "Descente en 3 s",
+   "seances": {
+    "A": [
+     {
+      "exercice": "squat-pdc",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "charniere-mur",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "pompes-mur",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "rowing-elastique",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "dead-bug",
+      "reps": [
+       6,
+       8
+      ]
+     },
+     {
+      "exercice": "porte-poitrine",
+      "secondes": [
+       20,
+       30
+      ]
+     }
+    ],
+    "B": [
+     {
+      "exercice": "pont-fessier",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "fente-statique",
+      "reps": [
+       6,
+       8
+      ]
+     },
+     {
+      "exercice": "developpe-elastique",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "ecarte-elastique",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "bird-dog",
+      "reps": [
+       6,
+       8
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       20,
+       30
+      ]
+     }
+    ],
+    "C": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "souleve-kb",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "pompes-mur",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "rowing-kb",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "planche-genoux",
+      "secondes": [
+       15,
+       25
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       20,
+       30
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "nom": "Volume",
+   "semaines": [
+    5,
+    10
+   ],
+   "series": 3,
+   "reserve": "2 à 3",
+   "repos": 75,
+   "tempo": "Descente en 3 s",
+   "seances": {
+    "A": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "souleve-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "pompes-genoux",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-elastique",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "dead-bug",
+      "reps": [
+       6,
+       10
+      ]
+     },
+     {
+      "exercice": "porte-poitrine",
+      "secondes": [
+       30,
+       40
+      ]
+     }
+    ],
+    "B": [
+     {
+      "exercice": "souleve-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "fente-statique",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "developpe-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "ecarte-elastique",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "gainage-lateral",
+      "secondes": [
+       15,
+       25
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       30,
+       40
+      ]
+     }
+    ],
+    "C": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "pont-fessier",
+      "reps": [
+       10,
+       15
+      ]
+     },
+     {
+      "exercice": "pompes-genoux",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "planche",
+      "secondes": [
+       20,
+       30
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       30,
+       40
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "nom": "Difficulté",
+   "semaines": [
+    11,
+    18
+   ],
+   "series": 3,
+   "reserve": "2 à 3",
+   "repos": 90,
+   "tempo": "Descente en 3 s, pause 2 s",
+   "seances": {
+    "A": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "swing",
+      "reps": [
+       10,
+       15
+      ],
+      "siVerrouille": "souleve-kb"
+     },
+     {
+      "exercice": "pompes",
+      "reps": [
+       6,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-elastique",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "dead-bug",
+      "reps": [
+       8,
+       10
+      ]
+     },
+     {
+      "exercice": "porte-poitrine",
+      "secondes": [
+       30,
+       45
+      ]
+     }
+    ],
+    "B": [
+     {
+      "exercice": "souleve-decale",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "fente-arriere",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "developpe-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "ecarte-elastique",
+      "reps": [
+       10,
+       15
+      ]
+     },
+     {
+      "exercice": "gainage-lateral",
+      "secondes": [
+       20,
+       30
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       30,
+       45
+      ]
+     }
+    ],
+    "C": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "souleve-kb",
+      "reps": [
+       10,
+       15
+      ]
+     },
+     {
+      "exercice": "pompes",
+      "reps": [
+       6,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "planche",
+      "secondes": [
+       25,
+       40
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       30,
+       45
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "nom": "Consolidation",
+   "semaines": [
+    19,
+    26
+   ],
+   "series": 3,
+   "reserve": "2",
+   "repos": 90,
+   "tempo": "Descente en 3 s, pause 2 s",
+   "seances": {
+    "A": [
+     {
+      "exercice": "squat-goblet",
+      "reps": [
+       8,
+       12
+      ],
+      "series": 4
+     },
+     {
+      "exercice": "swing",
+      "reps": [
+       10,
+       20
+      ],
+      "siVerrouille": "souleve-kb"
+     },
+     {
+      "exercice": "pompes",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "dead-bug",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "porte-poitrine",
+      "secondes": [
+       40,
+       60
+      ]
+     }
+    ],
+    "B": [
+     {
+      "exercice": "souleve-decale",
+      "reps": [
+       8,
+       12
+      ],
+      "series": 4
+     },
+     {
+      "exercice": "fente-arriere",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "developpe-kb",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "rowing-elastique",
+      "reps": [
+       10,
+       15
+      ]
+     },
+     {
+      "exercice": "gainage-lateral",
+      "secondes": [
+       25,
+       40
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       40,
+       60
+      ]
+     }
+    ],
+    "C": [
+     {
+      "exercice": "fente-arriere",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "swing",
+      "reps": [
+       10,
+       20
+      ],
+      "siVerrouille": "souleve-decale"
+     },
+     {
+      "exercice": "pompes",
+      "reps": [
+       8,
+       12
+      ]
+     },
+     {
+      "exercice": "ecarte-elastique",
+      "reps": [
+       10,
+       15
+      ]
+     },
+     {
+      "exercice": "planche",
+      "secondes": [
+       30,
+       45
+      ]
+     },
+     {
+      "exercice": "porte-valise",
+      "secondes": [
+       40,
+       60
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "echauffement": [
+  {
+   "nom": "Marche sur place",
+   "secondes": 120,
+   "consigne": "Balance les bras, respire par le nez si possible."
+  },
+  {
+   "nom": "Cercles d'épaules et de hanches",
+   "secondes": 90,
+   "consigne": "Lentement, dans les deux sens."
+  },
+  {
+   "nom": "Demi-squats",
+   "secondes": 60,
+   "consigne": "Sans charge, amplitude confortable."
+  },
+  {
+   "nom": "Charnières de hanche",
+   "secondes": 60,
+   "consigne": "Fesses en arrière, dos plat."
+  },
+  {
+   "nom": "Pompes au mur faciles",
+   "secondes": 60,
+   "consigne": "Rythme tranquille."
+  },
+  {
+   "nom": "Équilibre sur une jambe",
+   "secondes": 60,
+   "consigne": "30 secondes par jambe, près d'un mur."
+  }
+ ],
+ "retourAuCalme": [
+  {
+   "nom": "Marche lente et respiration",
+   "secondes": 120,
+   "consigne": "Expire plus longtemps que tu n'inspires."
+  },
+  {
+   "nom": "Étirement avant des cuisses",
+   "secondes": 60,
+   "consigne": "Debout, main au mur, 30 s par côté, sans forcer."
+  },
+  {
+   "nom": "Étirement arrière des cuisses",
+   "secondes": 60,
+   "consigne": "Sur le dos ou debout, 30 s par côté."
+  },
+  {
+   "nom": "Étirement poitrine",
+   "secondes": 60,
+   "consigne": "Main au mur, tourne le buste doucement, 30 s par côté."
+  }
+ ]
+}

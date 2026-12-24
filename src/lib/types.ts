@@ -1,0 +1,38 @@
+export type Point = [number, number]
+export interface Pose {
+  h: Point; s: Point; p: Point; k1: Point; f1: Point; e1: Point; m1: Point
+  k2?: Point; f2?: Point; e2?: Point; m2?: Point
+  kb?: Point; bande?: Point[]
+}
+export interface Exercice {
+  id: string; nom: string; mouvement: string; materiel: string[]
+  mesure: 'reps' | 'secondes'; unilateral?: boolean; verrou?: string
+  depart: string; etapes: string[]; sentir: string; erreurs: string[][]
+  facile: string; difficile: string; securite?: string[]; illustrationDouteuse?: string
+  poses: { debut: Pose; fin: Pose; mur?: number; tapis?: boolean; face?: boolean }
+}
+export interface Ligne { exercice: string; reps?: number[]; secondes?: number[]; series?: number; siVerrouille?: string }
+export type NomSeance = 'A' | 'B' | 'C'
+export interface Phase {
+  id: number; nom: string; semaines: number[]; series: number; reserve: string; repos: number; tempo: string
+  seances: Record<NomSeance, Ligne[]>
+}
+export interface Etape { nom: string; secondes: number; consigne: string }
+
+export interface Profil {
+  id: 1; age: number; alertes: string[]; feuVert: boolean; debut: string
+  videos: Record<string, string>; couleurs: Record<string, string>
+}
+export interface Elastique { id: string; brins: 1 | 2; longueurCm: number }
+export interface Serie {
+  id?: number; seanceId: number; exercice: string; numero: number; cote?: 'G' | 'D'
+  valeur: number; reserve: number; chargeKg?: number; elastique?: Elastique; date: string
+}
+export interface Douleur { exercice: string; date: string }
+export interface Seance {
+  id?: number; date: string; nom: NomSeance; semaine: number
+  statut: 'en-cours' | 'terminee' | 'abandonnee'
+  // état de reprise : l'application peut être fermée en pleine séance
+  etape: number; remplacements: Record<string, string>; ignores: string[]
+  douleurs: Douleur[]; ressenti?: number
+}
