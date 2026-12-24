@@ -113,4 +113,25 @@ ol.etapes { list-style:none; } ol.etapes li { padding:.2rem 0; font-size:.95rem;
 .liste li button { border-width:1px; } .liste li:has(button) { border-bottom:0; padding:.2rem 0; }
 .toast { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 4.75rem); background:var(--vert); color:var(--fond); border-radius:.6rem; padding:.4rem .75rem; }
 nav button { display:flex; flex-direction:column; align-items:center; gap:.1rem; } nav .icone { width:1.4rem; height:1.4rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* Séance : lue à 1 ou 2 m, téléphone au sol */
+.seance h1 { font-size:2.1rem; }
+.cible p { display:flex; align-items:center; gap:.75rem; margin:0; }
+.cible strong { font-size:6rem; line-height:1; font-variant-numeric:tabular-nums; }
+.cible span { font-size:1.5rem; font-weight:700; line-height:1.2; }
+.cible h2 { font-size:1.8rem; margin:.25rem 0 .5rem; }
+.consigne { font-size:1.35rem; font-weight:600; line-height:1.35; }
+.seance .repos strong { font-size:clamp(5rem, 34vw, 9rem); line-height:1.1; }
+.seance .repos .suite { display:block; font-size:1.7rem; font-weight:700; line-height:1.2; }
+.seance .repos h2 { font-size:1.9rem; line-height:1.15; margin:.25rem 0; }
+.seance .repos p { font-size:1.25rem; }
+.seance .choix > button { min-height:3.75rem; font-size:1.2rem; }
+.seance .choix small { font-size:.8rem; }
+.seance .choix.reserve { flex-wrap:nowrap; gap:.25rem; } .seance .choix.reserve > button { min-width:0; padding:.3rem 0; min-height:4.5rem; font-size:1.5rem; }
+.seance .couleurs button { font-size:.8rem; }
+.seance .compteur button { min-height:4.5rem; font-size:2.2rem; }
+.seance .compteur output { font-size:3.5rem; }
+.effort { width:100%; min-height:4.5rem; margin-top:.75rem; font-size:1.5rem; }
+.effort.en-cours { font-size:5rem; font-variant-numeric:tabular-nums; }
+.signal { font-size:1.6rem; }
+
 @media (prefers-color-scheme: dark) { .illustrations figure { filter:brightness(.85); } }

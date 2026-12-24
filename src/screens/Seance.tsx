@@ -165,7 +165,7 @@ function Reserve({ valeur, mesure, changer }: { valeur: number | null; mesure: '
   return (
     <fieldset>
       <legend><Texte>{mesure === 'reps' ? 'Combien en réserve ?' : 'Quelle marge te restait-il ?'}</Texte></legend>
-      <div className="choix">{reserves.map((mot, n) => <button key={n} aria-pressed={valeur === n} onClick={() => changer(n)}>{n === 4 ? '4+' : n}<small>{mot}</small></button>)}</div>
+      <div className="choix reserve">{reserves.map((mot, n) => <button key={n} aria-pressed={valeur === n} onClick={() => changer(n)}>{n === 4 ? '4+' : n}<small>{mot}</small></button>)}</div>
       <p className="note">{mesure === 'reps' ? 'Le chiffre : combien tu aurais pu en faire en plus.' : 'Le chiffre : ta marge, de 0 (position perdue) à 4+ (très facile).'}</p>
     </fieldset>
   )
@@ -281,6 +281,9 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
 
   const sansCouleur = elastique ? mesBandes.filter(x => !profil.couleurs[x.id]) : []
   const suite = apres ? exo(apres) : undefined
+  // téléphone au sol : pendant le repos, seul le chrono doit ressortir
+  const enRepos = !preparation && repos !== null && reste > 0
+  const laterale = cote ? (cote === 'G' ? 'côté gauche' : 'côté droit') : ''
 
   if (mal) return (
     <section className="panneau">
@@ -300,9 +303,19 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
   return (
     <>
       <h1>{e.nom}</h1>
-      <p className="objectif">{ligne.series} × {ligne.objectif}{unite || ' répétitions'}{e.unilateral ? ' par côté' : ''}{e.materiel.includes('kettlebell') ? ` · ${kg} kg` : ''}</p>
-      <p className="note"><Texte>{ligne.raison}</Texte></p>
-      {precedente && <p className="note">Dernière fois : {precedente.valeur}{unite || ' répétitions'}, réserve {precedente.reserve === 4 ? '4+' : precedente.reserve}{precedente.elastique ? `, ${enTexte(precedente.elastique)}` : ''}.</p>}
+      {!enRepos && (
+        <>
+          {!fini && (
+            <div className="cible">
+              <p><strong>{ligne.objectif}</strong><span>{e.mesure === 'reps' ? 'répétitions' : 'secondes'}{e.unilateral ? ' par côté' : ''}{e.materiel.includes('kettlebell') ? ` · ${kg} kg` : ''}</span></p>
+              <h2>{preparation ? `${ligne.series} séries` : `Série ${numero} sur ${ligne.series}${laterale ? ` · ${laterale}` : ''}`}</h2>
+            </div>
+          )}
+          {!preparation && !fini && <p className="consigne"><Texte>{`${phase.tempo}. ${garde} ${ligne.consignes.join(' ')}`}</Texte></p>}
+          <p className="note"><Texte>{ligne.raison}</Texte></p>
+          {precedente && <p className="note">Dernière fois : {precedente.valeur}{unite || ' répétitions'}, réserve {precedente.reserve === 4 ? '4+' : precedente.reserve}{precedente.elastique ? `, ${enTexte(precedente.elastique)}` : ''}.</p>}
+        </>
+      )}
 
       {preparation ? (
         <>
@@ -321,13 +334,12 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
         </>
       ) : (
         <>
-          <p className="note"><Texte>{`${phase.tempo}. ${garde} ${ligne.consignes.join(' ')}`}</Texte></p>
           {e.materiel.includes('kettlebell') && kettlebells.length > 1 && (
             <div className="choix">{kettlebells.map(n => <button key={n} aria-pressed={kg === n} onClick={() => setCharge(n)}>{n} kg</button>)}</div>
           )}
           {repos !== null && reste > 0 ? (
             <section className={reste <= 3 ? 'repos bientot' : 'repos'} role="timer">
-              <span>Repos, puis série {numero}{cote ? (cote === 'G' ? ' gauche' : ' droite') : ''}</span><strong>{mmss(reste)}</strong>
+              <span className="suite">Repos, puis série {numero}{cote ? (cote === 'G' ? ' gauche' : ' droite') : ''}</span><strong>{mmss(reste)}</strong>
               <div className="choix"><button onClick={() => setRepos(repos + 30000)}>+30 s</button><button onClick={() => setRepos(null)}>Couper le repos</button></div>
               <button className="lien" aria-pressed={son.coupe} onClick={son.basculer}>{son.coupe ? 'Réactiver le bip' : 'Désactiver le bip'}</button>
             </section>
@@ -339,9 +351,8 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
           ) : (
             <section className={repos !== null ? 'saisie reprends' : 'saisie'}>
               {repos !== null && <p className="signal" role="status">Repos fini, reprends</p>}
-              <h2>Série {numero} sur {ligne.series}{cote ? (cote === 'G' ? ' · côté gauche' : ' · côté droit') : ''}</h2>
               {e.mesure === 'secondes' && (
-                <button onClick={() => { armerSon(); setEffort(Date.now() + v * 1000) }}>{effort === null ? `Lancer ${v} s` : chrono ? mmss(chrono) : 'Temps écoulé'}</button>
+                <button className={chrono ? 'effort en-cours' : 'effort'} onClick={() => { armerSon(); setEffort(Date.now() + v * 1000) }}>{effort === null ? `Lancer ${v} s` : chrono ? mmss(chrono) : 'Temps écoulé'}</button>
               )}
               <Compteur label={e.mesure === 'reps' ? 'Répétitions faites' : 'Secondes tenues'} valeur={v} pas={e.mesure === 'reps' ? 1 : 5} changer={setValeur} />
               {elastique && (
