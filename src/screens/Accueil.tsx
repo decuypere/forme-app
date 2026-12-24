@@ -1,5 +1,5 @@
 import { db } from '../lib/db'
-import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO } from '../lib/programme'
+import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO, semaineAllegee } from '../lib/programme'
 import { planSeance, sansSeance, semaineProgramme, type Donnees } from '../lib/progression'
 import type { Seance } from '../lib/types'
 
@@ -8,11 +8,12 @@ const noms = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'sa
 export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir: (id: number) => void }) {
   const seances: Seance[] = donnees.seances
   const d = new Date()
-  const { semaine, raison: reprise } = semaineProgramme(donnees, jourISO(d))
+  const { semaine, allegee: legere, raison: reprise } = semaineProgramme(donnees, jourISO(d))
   const enCours = seances.find(s => s.statut === 'en-cours')
   const nom = enCours?.nom ?? prochaineSeance(seances)
   const sem = enCours?.semaine ?? semaine
   const phase = phaseDe(sem)
+  const allegee = enCours ? enCours.allegee ?? semaineAllegee(sem) : legere
   const faiteAujourdhui = seances.some(s => s.statut === 'terminee' && s.date === jourISO(d))
   const jourPrevu = programme.jours.includes(d.getDay())
   const prochainJour = [1, 2, 3, 4, 5, 6, 7].map(i => (d.getDay() + i) % 7).find(j => programme.jours.includes(j))!
@@ -22,13 +23,13 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
     : `Aujourd'hui est un jour de repos, la prochaine séance prévue est ${noms[prochainJour]}.`
 
   const avant = sansSeance(donnees, enCours?.id)
-  const plan = planSeance(sem, nom, avant, enCours?.date ?? jourISO(d))
+  const plan = planSeance(sem, nom, avant, enCours?.date ?? jourISO(d), allegee)
   // sans variante plus facile, l'exercice est retiré : on le dit
-  const retires = contenuSeance(sem, nom).filter(l => !plan.some(p => p.origine === l.exercice) && l.exercice !== 'swing')
+  const retires = contenuSeance(sem, nom, false, allegee).filter(l => !plan.some(p => p.origine === l.exercice) && l.exercice !== 'swing')
 
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({
-      date: jourISO(d), nom, semaine: sem, statut: 'en-cours', etape: 0, remplacements: {}, ignores: [], douleurs: [],
+      date: jourISO(d), nom, semaine: sem, allegee, statut: 'en-cours', etape: 0, remplacements: {}, ignores: [], douleurs: [],
     })
     ouvrir(id!)
   }
@@ -39,6 +40,7 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
       <h1>Séance {nom}</h1>
       <p className="raison">{raison}</p>
       {!enCours && reprise && <p className="raison">{reprise}</p>}
+      {allegee && <p className="raison">Semaine allégée : une série de moins pour récupérer.</p>}
       <ul className="liste">
         {plan.map((l, i) => (
           <li key={i}>

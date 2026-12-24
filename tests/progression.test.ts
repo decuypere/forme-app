@@ -125,6 +125,26 @@ describe('kettlebell plus lourde', () => {
   })
 })
 
+describe('blocage de phase', () => {
+  const quatreSemaines = (reserve: number, valeur: number) => {
+    const d = vide()
+    for (let j = 0; j < 6; j++) faire(d, [7, 9, 11, 14, 16, 18][j] + 7, 'squat-goblet', [valeur, valeur], reserve, { semaine: j < 3 ? 3 : 4 })
+    return d
+  }
+  const lundiSuivant = plus(LUNDI, 28)
+  it('refait les semaines 3 et 4 si les séances sont trop dures', () => {
+    const s = semaineProgramme(quatreSemaines(0, 5), lundiSuivant)
+    expect(s.semaine).toBe(3)
+    expect(s.raison).toMatch(/3 et 4/)
+  })
+  it('passe à la phase suivante quand les séances redeviennent faisables', () => {
+    expect(semaineProgramme(quatreSemaines(3, 10), lundiSuivant).semaine).toBe(5)
+    const d = quatreSemaines(0, 5)
+    for (const j of [28, 30, 32, 35, 37, 39]) faire(d, j, 'squat-goblet', [8, 8], 3, { semaine: j < 35 ? 3 : 4 })
+    expect(semaineProgramme(d, plus(LUNDI, 42)).semaine).toBe(5)
+  })
+})
+
 // ---------- Simulation de 26 semaines ----------
 
 interface ProfilSimule {
@@ -151,16 +171,16 @@ const enDifficulte: ProfilSimule = {
 function simuler(p: ProfilSimule) {
   const d: Donnees = { seances: [], series: [], profil: { swingAtteste: true } }
   const fois: Record<string, number> = {}
-  const journal: { date: string; semaine: number; lignes: ReturnType<typeof planSeance>; recul: boolean }[] = []
+  const journal: { date: string; semaine: number; allegee: boolean; lignes: ReturnType<typeof planSeance>; recul: boolean }[] = []
   let n = 0
   for (let s = 1; s <= 26; s++) for (const j of [0, 2, 4]) {
     if (!p.vient(s, j)) continue
     const date = plus(LUNDI, (s - 1) * 7 + j)
-    const { semaine, raison } = semaineProgramme(d, date)
+    const { semaine, allegee, raison } = semaineProgramme(d, date)
     const nom = prochaineSeance(d.seances)
-    const lignes = planSeance(semaine, nom, d, date)
-    journal.push({ date, semaine, lignes, recul: !!raison })
-    const seance: Seance = { id: d.seances.length + 1, date, nom, semaine, statut: 'terminee', etape: 0, remplacements: {}, ignores: [], douleurs: [] }
+    const lignes = planSeance(semaine, nom, d, date, allegee)
+    journal.push({ date, semaine, allegee, lignes, recul: !!raison?.startsWith('Reprise') })
+    const seance: Seance = { id: d.seances.length + 1, date, nom, semaine, allegee, statut: 'terminee', etape: 0, remplacements: {}, ignores: [], douleurs: [] }
     d.seances.push(seance)
     for (const l of lignes) {
       n++
@@ -203,6 +223,16 @@ describe.each([regulier, irregulier, enDifficulte])('simulation 26 semaines : $n
       expect(criteresSwing(passe, s.date).debloque).toBe(true)
     })
   })
+  it('n’enchaîne jamais plus de 5 semaines sans allègement', () => {
+    let suite = new Set<number>()
+    let precedent = journal[0].date
+    for (const s of journal) {
+      if (s.allegee || Date.parse(s.date) - Date.parse(precedent) > 10 * 86400000) suite = new Set()
+      if (!s.allegee) suite.add(Math.floor((Date.parse(s.date) - Date.parse(LUNDI)) / (7 * 86400000)))
+      precedent = s.date
+      expect(suite.size).toBeLessThanOrEqual(5)
+    }
+  })
   it('a le comportement attendu', () => {
     const raisons = journal.flatMap(s => s.lignes.map(l => l.raison))
     const tous = journal.flatMap(s => s.lignes.map(l => l.exercice))
@@ -216,10 +246,12 @@ describe.each([regulier, irregulier, enDifficulte])('simulation 26 semaines : $n
       expect(journal.at(-1)!.semaine).toBeLessThan(26)
     }
     if (p === enDifficulte) {
+      // des phases sont répétées : la phase 3 n'est jamais atteinte
+      expect(Math.max(...journal.map(s => s.semaine))).toBeLessThanOrEqual(10)
       expect(raisons.some(r => r.startsWith('Deux séances trop dures'))).toBe(true)
       expect(raisons.some(r => r.startsWith('Douleur'))).toBe(true)
       expect(tous).not.toContain('swing')
     }
-    console.log(p.nom, { seances: journal.length, semaineFinale: journal.at(-1)!.semaine, swing: tous.includes('swing'), kettlebell: kettlebellUtile(d).map(x => x.exercice) })
+    console.log(p.nom, { semaineMax: Math.max(...journal.map(s => s.semaine)), semaines: [...new Set(journal.map(s => s.semaine))].join(','), parSemaine: journal.filter((_, i) => i % 3 === 0).map(s => s.semaine).join(' '), seances: journal.length, semaineFinale: journal.at(-1)!.semaine, swing: tous.includes('swing'), kettlebell: kettlebellUtile(d).map(x => x.exercice) })
   })
 })

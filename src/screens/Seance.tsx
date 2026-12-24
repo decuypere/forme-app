@@ -14,7 +14,7 @@ type Pas = { genre: 'echauffement' | 'calme'; titre: string; liste: Etape[] } | 
 export function pasDeSeance(s: TSeance, d: Donnees): Pas[] {
   // les recommandations sont figées sur l'historique d'avant cette séance
   const avant = sansSeance(d, s.id)
-  const lignes = planSeance(s.semaine, s.nom, avant, s.date)
+  const lignes = planSeance(s.semaine, s.nom, avant, s.date, s.allegee)
   return [
     { genre: 'echauffement', titre: 'Échauffement', liste: programme.echauffement },
     ...lignes.filter(l => !s.ignores.includes(l.origine)).map((l): Pas => {

@@ -34,6 +34,7 @@ export interface Douleur { exercice: string; date: string }
 export interface Seance {
   id?: number; date: string; nom: NomSeance; semaine: number
   statut: 'en-cours' | 'terminee' | 'abandonnee'
+  allegee?: boolean
   // état de reprise : l'application peut être fermée en pleine séance
   etape: number; remplacements: Record<string, string>; ignores: string[]
   douleurs: Douleur[]; ressenti?: number

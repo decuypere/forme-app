@@ -1,7 +1,7 @@
 // Moteur de progression : fonctions pures. Rien n'est mémorisé, tout se recalcule à partir des séances notées.
 import regles from '../data/regles.json'
 import elastiques from '../data/elastiques.json'
-import { contenuSeance, exo, phaseDe, programme, variantePlusFacile, jourISO, type LignePrevue } from './programme'
+import { contenuSeance, exo, phaseDe, programme, variantePlusFacile, jourISO, semaineAllegee, type LignePrevue } from './programme'
 import type { Elastique, NomSeance, Profil, Seance, Serie } from './types'
 
 export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste'> }
@@ -29,15 +29,75 @@ const joursEntraines = (d: Donnees) => [...new Set(d.series.map(s => s.date))].s
 
 const palierReprise = (jours: number) => regles.reprise.find(r => jours > r.auDelaJours)
 
-/** Semaine du programme : elle avance avec le calendrier et recule après un arrêt. */
-export function semaineProgramme(d: Donnees, aujourdhui: string): { semaine: number; raison?: string } {
+const estAllegee = (s: Seance) => s.allegee ?? semaineAllegee(s.semaine)
+
+function exerciceDur(series: Serie[], min: number, prevues: number, unilateral?: boolean): boolean {
+  return series.length < prevues * (unilateral ? 2 : 1)
+    || series.filter(s => s.valeur < min).length * 2 >= series.length
+    || series.filter(s => s.reserve === 0).length >= Math.min(2, series.length)
+}
+
+function seanceDure(seance: Seance, d: Donnees): boolean {
+  if (seance.ressenti === 5) return true
+  const series = d.series.filter(s => s.seanceId === seance.id)
+  const ids = [...new Set(series.map(s => s.exercice))]
+  const durs = ids.filter(id => {
+    const o = { seance, date: seance.date, series: series.filter(s => s.exercice === id) }
+    const p = prevu(o)
+    return exerciceDur(o.series, p.min, p.series, exo(id).unilateral)
+  })
+  return durs.length >= ids.length * regles.blocagePhase.partDExercicesDurs
+}
+
+/** La phase est-elle encore trop dure pour passer à la suivante ? */
+function phaseTropDure(faites: Seance[], phase: number, d: Donnees): boolean {
+  const c = regles.blocagePhase
+  const dernieres = faites.filter(s => phaseDe(s.semaine).id === phase && !estAllegee(s)).slice(-c.seancesExaminees)
+  return dernieres.length >= 3 && dernieres.filter(s => seanceDure(s, d)).length >= dernieres.length * c.partDeSeancesDures
+}
+
+/** Les dernières semaines non allégées de la phase, celles qu'on refait. */
+function semainesARefaire(phase: number): number[] {
+  const [debut, fin] = programme.phases.find(p => p.id === phase)!.semaines
+  return Array.from({ length: fin - debut + 1 }, (_, i) => debut + i).filter(s => !semaineAllegee(s)).slice(-regles.blocagePhase.semainesRepetees)
+}
+
+/** Trop de semaines d'affilée sans allègement (arrive quand une phase est répétée). */
+function allegementDu(faites: Seance[], aujourdhui: string): boolean {
+  const semaines = new Set<number>()
+  let suivante = aujourdhui
+  for (let i = faites.length - 1; i >= 0; i--) {
+    const s = faites[i]
+    if (palierReprise(ecart(s.date, suivante))) break
+    if (estAllegee(s)) {
+      if (lundi(s.date) === lundi(aujourdhui)) return true // toute la semaine reste allégée
+      break
+    }
+    semaines.add(lundi(s.date))
+    suivante = s.date
+  }
+  semaines.delete(lundi(aujourdhui))
+  return semaines.size >= regles.semainesMaxSansAllegement
+}
+
+/** Semaine du programme : elle avance avec le calendrier, recule après un arrêt, se répète si la phase est trop dure. */
+export function semaineProgramme(d: Donnees, aujourdhui: string): { semaine: number; allegee: boolean; raison?: string } {
   const avecSeries = new Set(d.series.map(s => s.seanceId))
-  const derniere = d.seances.filter(s => avecSeries.has(s.id!)).sort((a, b) => a.date.localeCompare(b.date) || a.id! - b.id!).at(-1)
-  if (!derniere) return { semaine: 1 }
+  const faites = d.seances.filter(s => avecSeries.has(s.id!)).sort((a, b) => a.date.localeCompare(b.date) || a.id! - b.id!)
+  const derniere = faites.at(-1)
+  if (!derniere) return { semaine: 1, allegee: false }
+  const resultat = (semaine: number, raison?: string) =>
+    ({ semaine, allegee: semaineAllegee(semaine) || allegementDu(faites, aujourdhui), raison })
   const jours = ecart(derniere.date, aujourdhui)
   const r = palierReprise(jours)
-  if (r) return { semaine: Math.max(1, derniere.semaine - r.semainesEnArriere), raison: `Reprise après ${jours} jours d'arrêt : on revient ${r.semainesEnArriere} semaine(s) en arrière.` }
-  return { semaine: Math.min(26, derniere.semaine + Math.max(0, Math.round((lundi(aujourdhui) - lundi(derniere.date)) / 7))) }
+  if (r) return resultat(Math.max(1, derniere.semaine - r.semainesEnArriere), `Reprise après ${jours} jours d'arrêt : on revient ${r.semainesEnArriere} semaine(s) en arrière.`)
+  const prevue = Math.min(26, derniere.semaine + Math.max(0, Math.round((lundi(aujourdhui) - lundi(derniere.date)) / 7)))
+  const phase = phaseDe(derniere.semaine).id
+  if (phaseDe(prevue).id > phase && phaseTropDure(faites, phase, d)) {
+    const refaire = semainesARefaire(phase)
+    return resultat(refaire[0], `Séances encore trop dures : on refait les semaines ${refaire.join(' et ')} avant la phase suivante.`)
+  }
+  return resultat(prevue)
 }
 
 interface Occurrence { date: string; series: Serie[]; seance: Seance }
@@ -113,12 +173,7 @@ function evaluer(exercice: string, e: Etat, o: Occurrence, d: Donnees) {
   if (dernier.chargeKg) e.chargeKg = dernier.chargeKg
   const cible = Math.min(max, Math.max(min, e.cible ?? min))
 
-  const incomplete = faites.length < series * (u.unilateral ? 2 : 1)
-  const tropDur = faites.filter(s => s.valeur < min).length * 2 >= faites.length
-    || faites.filter(s => s.reserve === 0).length >= Math.min(2, faites.length)
-    || o.seance.ressenti === 5
-
-  if (incomplete || tropDur) {
+  if (o.seance.ressenti === 5 || exerciceDur(faites, min, series, u.unilateral)) {
     e.enHaut = 0
     e.dures++
     e.cible = cible
@@ -177,7 +232,7 @@ export function etat(exercice: string, d: Donnees, aujourdhui: string): Etat {
     if (precedent) absences(precedent, o.date)
     precedent = o.date
     // une semaine allégée ne fait ni monter ni descendre
-    if (!programme.semainesAllegees.includes(o.seance.semaine)) evaluer(exercice, e, o, d)
+    if (!estAllegee(o.seance)) evaluer(exercice, e, o, d)
   }
   if (precedent) absences(precedent, aujourdhui)
   return e
@@ -213,7 +268,7 @@ export function kettlebellUtile(d: Donnees): { exercice: string; kg: number; ver
   const resultat: { exercice: string; kg: number; vers: number }[] = []
   const candidats = [...new Set(d.series.filter(s => s.chargeKg).map(s => s.exercice))].filter(id => !juger[id])
   for (const id of candidats) {
-    const dernieres = occurrences(id, d).filter(o => !programme.semainesAllegees.includes(o.seance.semaine)).slice(-c.seances)
+    const dernieres = occurrences(id, d).filter(o => !estAllegee(o.seance)).slice(-c.seances)
     if (dernieres.length < c.seances) continue
     const kg = dernieres.at(-1)!.series.at(-1)!.chargeKg!
     if (kg >= 16) continue
@@ -225,7 +280,7 @@ export function kettlebellUtile(d: Donnees): { exercice: string; kg: number; ver
   return resultat
 }
 
-export function recommander(ligne: LignePrevue, semaine: number, d: Donnees, aujourdhui: string): Recommandation | null {
+export function recommander(ligne: LignePrevue, semaine: number, d: Donnees, aujourdhui: string, allegee = semaineAllegee(semaine)): Recommandation | null {
   let id = ligne.exercice
   let raison: string | undefined
   if (douleurRecente(id, d, aujourdhui)) {
@@ -242,7 +297,6 @@ export function recommander(ligne: LignePrevue, semaine: number, d: Donnees, auj
   const u = exo(id)
   const e = etat(id, d, aujourdhui)
   const [min, max] = u.mesure === ligne.mesure ? ligne.cible : u.mesure === 'reps' ? [8, 10] : [20, 30]
-  const allegee = programme.semainesAllegees.includes(semaine)
   const series = Math.min(regles.seriesMax, Math.max(1, ligne.series - e.seriesMoins + (!allegee && e.paliers.includes('serie') ? 1 : 0)))
   const objectif = Math.min(max, Math.max(min, e.cible ?? min))
   const consignes = (['pause', 'lent'] as const).filter(x => e.paliers.includes(x)).map(x => regles.consignes[x])
@@ -256,9 +310,9 @@ export function recommander(ligne: LignePrevue, semaine: number, d: Donnees, auj
 }
 
 /** La séance du jour, ajustée à partir de l'historique (hors séance en cours). */
-export function planSeance(semaine: number, nom: NomSeance, d: Donnees, aujourdhui: string): Recommandation[] {
+export function planSeance(semaine: number, nom: NomSeance, d: Donnees, aujourdhui: string, allegee = semaineAllegee(semaine)): Recommandation[] {
   const swing = criteresSwing(d, aujourdhui).debloque && phaseDe(semaine).id >= 3
-  return contenuSeance(semaine, nom, swing).flatMap(l => recommander(l, semaine, d, aujourdhui) ?? [])
+  return contenuSeance(semaine, nom, swing, allegee).flatMap(l => recommander(l, semaine, d, aujourdhui, allegee) ?? [])
 }
 
 export const sansSeance = (d: Donnees, id?: number): Donnees =>

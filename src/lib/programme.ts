@@ -38,9 +38,10 @@ export const prochaineSeance = (faites: Seance[]): NomSeance =>
 
 export interface LignePrevue { exercice: string; series: number; cible: number[]; mesure: 'reps' | 'secondes' }
 
-export function contenuSeance(semaine: number, nom: NomSeance, swingDebloque = false): LignePrevue[] {
+export const semaineAllegee = (semaine: number) => programme.semainesAllegees.includes(semaine)
+
+export function contenuSeance(semaine: number, nom: NomSeance, swingDebloque = false, allegee = semaineAllegee(semaine)): LignePrevue[] {
   const phase = phaseDe(semaine)
-  const allegee = programme.semainesAllegees.includes(semaine)
   return phase.seances[nom].map((l: Ligne) => {
     const id = l.siVerrouille && !swingDebloque ? l.siVerrouille : l.exercice
     const e = exo(id)

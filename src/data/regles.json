@@ -6,6 +6,8 @@
  "pasSecondes": 5,
  "seriesMax": 4,
  "douleurJours": 14,
+ "blocagePhase": { "seancesExaminees": 6, "partDeSeancesDures": 0.33, "partDExercicesDurs": 0.33, "semainesRepetees": 2 },
+ "semainesMaxSansAllegement": 5,
  "reprise": [
   { "auDelaJours": 21, "semainesEnArriere": 3, "paliersRetires": 2 },
   { "auDelaJours": 10, "semainesEnArriere": 1, "paliersRetires": 1 }

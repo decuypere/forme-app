@@ -13,7 +13,7 @@ Les données restent sur le téléphone (IndexedDB), sans compte ni serveur.
 - `src/data/exercices.json` : fiches et illustrations (positions des articulations sur une grille 100 × 100).
 - `src/data/programme.json` : phases, séances, échauffement, semaines allégées.
 - `src/data/elastiques.json` : boucles et limite d'étirement.
-- `src/data/regles.json` : seuils de progression, reprise, swing, kettlebell plus lourde.
+- `src/data/regles.json` : seuils de progression, blocage de phase, reprise, swing, kettlebell plus lourde.
 - `src/data/glossaire.json` : définitions affichées au toucher.
 
 ## État
