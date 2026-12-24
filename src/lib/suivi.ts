@@ -1,0 +1,70 @@
+// Calculs du suivi : fonctions pures, à partir des données notées.
+import regles from '../data/regles.json'
+import { programme, semaineAllegee } from './programme'
+import { ecart, semaineProgramme, type Donnees } from './progression'
+import type { Cardio, Elastique } from './types'
+
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+export const ajouterJours = (date: string, n: number) => iso(Date.parse(date) + n * 86400000)
+export const lundiDe = (date: string) => ajouterJours(date, -((new Date(date).getUTCDay() + 6) % 7))
+export const court = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`
+
+const dernieresSemaines = (aujourdhui: string, n: number) => Array.from({ length: n }, (_, i) => ajouterJours(lundiDe(aujourdhui), (i - n + 1) * 7))
+
+/** Séances avec au moins une série, par semaine du calendrier. */
+export function regularite(d: Donnees, aujourdhui: string, n = 8) {
+  const faites = new Set(d.series.map(s => s.seanceId))
+  return dernieresSemaines(aujourdhui, n).map(lundi => ({
+    lundi, seances: d.seances.filter(s => faites.has(s.id!) && lundiDe(s.date) === lundi).length,
+  }))
+}
+
+export const objectifCardio = (semaine: number) =>
+  Math.min(regles.cardio.objectifMinutes, regles.cardio.departMinutes + regles.cardio.hausseParSemaine * (semaine - 1))
+
+/** Minutes équivalentes modérées : la marche tranquille est comptée à part. */
+export function cardioSemaines(cardio: Cardio[], aujourdhui: string, n = 8) {
+  return dernieresSemaines(aujourdhui, n).map(lundi => {
+    const s = cardio.filter(c => lundiDe(c.date) === lundi)
+    const somme = (i: Cardio['intensite']) => s.filter(c => c.intensite === i).reduce((t, c) => t + c.minutes, 0)
+    return { lundi, moderees: somme('moderee') + somme('soutenue') * regles.cardio.coefficientSoutenu, tranquilles: somme('tranquille') }
+  })
+}
+
+export interface PointExercice { date: string; meilleur: number; total: number; reserve: number; chargeKg?: number; elastique?: Elastique }
+
+export function historiqueExercice(d: Donnees, exercice: string): PointExercice[] {
+  return d.seances
+    .map(s => ({ s, series: d.series.filter(x => x.seanceId === s.id && x.exercice === exercice) }))
+    .filter(o => o.series.length)
+    .sort((a, b) => a.s.date.localeCompare(b.s.date) || a.s.id! - b.s.id!)
+    .map(({ s, series }) => ({
+      date: s.date,
+      meilleur: Math.max(...series.map(x => x.valeur)),
+      total: series.reduce((t, x) => t + x.valeur, 0),
+      reserve: Math.round((series.reduce((t, x) => t + x.reserve, 0) / series.length) * 10) / 10,
+      chargeKg: series.at(-1)!.chargeKg,
+      elastique: series.at(-1)!.elastique,
+    }))
+}
+
+export interface SemaineCalendrier { semaine: number; phase: number; allegee: boolean; courante: boolean; seances: number; lundi?: string }
+
+/** Les 26 semaines : séances faites, et dates prévues à partir d'aujourd'hui (elles glissent en cas d'arrêt). */
+export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] {
+  const actuelle = semaineProgramme(d, aujourdhui)
+  const faites = new Set(d.series.map(s => s.seanceId))
+  return Array.from({ length: 26 }, (_, i) => {
+    const semaine = i + 1
+    const seances = d.seances.filter(s => faites.has(s.id!) && s.semaine === semaine).sort((a, b) => ecart(b.date, a.date))
+    const courante = semaine === actuelle.semaine
+    return {
+      semaine,
+      phase: programme.phases.find(p => semaine >= p.semaines[0] && semaine <= p.semaines[1])!.id,
+      allegee: courante ? actuelle.allegee : semaineAllegee(semaine),
+      courante,
+      seances: seances.length,
+      lundi: semaine >= actuelle.semaine ? ajouterJours(lundiDe(aujourdhui), (semaine - actuelle.semaine) * 7) : seances.length ? lundiDe(seances.at(-1)!.date) : undefined,
+    }
+  })
+}

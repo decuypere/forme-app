@@ -12,6 +12,7 @@
   { "auDelaJours": 21, "semainesEnArriere": 3, "paliersRetires": 2 },
   { "auDelaJours": 10, "semainesEnArriere": 1, "paliersRetires": 1 }
  ],
+ "cardio": { "departMinutes": 60, "hausseParSemaine": 10, "objectifMinutes": 150, "coefficientSoutenu": 2 },
  "leviers": {
   "kettlebell": ["charge", "pause", "lent", "serie", "variante"],
   "elastique": ["bande", "pause", "lent", "serie"],

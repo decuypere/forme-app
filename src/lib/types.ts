@@ -30,6 +30,8 @@ export interface Serie {
   valeur: number; reserve: number; chargeKg?: number; elastique?: Elastique; date: string
   prevu?: { min: number; max: number; series: number }
 }
+export type Intensite = 'tranquille' | 'moderee' | 'soutenue'
+export interface Cardio { id?: number; date: string; minutes: number; intensite: Intensite }
 export interface Douleur { exercice: string; date: string }
 export interface Seance {
   id?: number; date: string; nom: NomSeance; semaine: number

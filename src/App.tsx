@@ -6,9 +6,10 @@ import Seance from './screens/Seance'
 import Bibliotheque from './screens/Bibliotheque'
 import Reglages from './screens/Reglages'
 import Progres from './screens/Progres'
+import Calendrier from './screens/Calendrier'
 import Questionnaire from './screens/Questionnaire'
 
-const onglets = [['accueil', 'Accueil'], ['progres', 'Progrès'], ['exercices', 'Exercices'], ['reglages', 'Réglages']] as const
+const onglets = [['accueil', 'Accueil'], ['progres', 'Progrès'], ['calendrier', 'Calendrier'], ['exercices', 'Exercices'], ['reglages', 'Réglages']] as const
 
 export default function App() {
   const [onglet, setOnglet] = useState<(typeof onglets)[number][0]>('accueil')
@@ -17,14 +18,16 @@ export default function App() {
   const seances = useLiveQuery(() => db.seances.toArray(), [])
   const series = useLiveQuery(() => db.series.toArray(), [])
 
-  if (profil === undefined || !seances || !series) return null
+  const cardio = useLiveQuery(() => db.cardio.toArray(), [])
+  if (profil === undefined || !seances || !series || !cardio) return null
   if (!profil?.feuVert) return <Questionnaire />
   if (seanceId !== null) return <Seance id={seanceId} profil={profil} quitter={() => { window.scrollTo(0, 0); setSeanceId(null) }} />
 
   return (
     <>
       {onglet === 'accueil' && <Accueil donnees={{ seances, series, profil }} ouvrir={setSeanceId} />}
-      {onglet === 'progres' && <Progres donnees={{ seances, series, profil }} />}
+      {onglet === 'progres' && <Progres donnees={{ seances, series, profil }} cardio={cardio} />}
+      {onglet === 'calendrier' && <Calendrier donnees={{ seances, series, profil }} />}
       {onglet === 'exercices' && <Bibliotheque profil={profil} />}
       {onglet === 'reglages' && <Reglages kettlebells={profil.kettlebells ?? [8]} />}
       <nav>
