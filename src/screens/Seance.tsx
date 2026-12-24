@@ -143,8 +143,11 @@ function PasExercice({ seance, ligne, origine, profil, series, suivant }:
     id: elastiques.bandes[0].id, brins: e.id === 'developpe-elastique' ? 1 : 2, longueurCm: e.id === 'developpe-elastique' ? 140 : 90,
   }
   const b = bande ?? defautBande
-  const max = longueurMaxCm(b.brins)
+  const max = longueurMaxCm(b.brins, profil.etirementMaxCm)
+  const mesBandes = elastiques.bandes.filter(x => !profil.bandes || profil.bandes.includes(x.id))
   const tropLong = elastique && b.longueurCm > max
+  // une boucle décochée dans les réglages ne peut plus être validée
+  const bandeAbsente = elastique && !mesBandes.some(x => x.id === b.id)
 
   async function noter() {
     await db.series.add({
@@ -197,13 +200,14 @@ function PasExercice({ seance, ligne, origine, profil, series, suivant }:
           {elastique && (
             <>
               <div className="choix">
-                {elastiques.bandes.map(x => <button key={x.id} aria-pressed={b.id === x.id} onClick={() => setBande({ ...b, id: x.id })}>{x.nom}<small>{x.kg}</small></button>)}
+                {mesBandes.map(x => <button key={x.id} aria-pressed={b.id === x.id} onClick={() => setBande({ ...b, id: x.id })}>{x.nom}<small>{profil.couleurs[x.id] || x.kg}</small></button>)}
               </div>
               <div className="choix">
-                {([1, 2] as const).map(n => <button key={n} aria-pressed={b.brins === n} onClick={() => setBande({ ...b, brins: n, longueurCm: Math.min(b.longueurCm, longueurMaxCm(n)) })}>{n === 1 ? 'Simple' : 'Doublé'}</button>)}
+                {([1, 2] as const).map(n => <button key={n} aria-pressed={b.brins === n} onClick={() => setBande({ ...b, brins: n, longueurCm: Math.min(b.longueurCm, longueurMaxCm(n, profil.etirementMaxCm)) })}>{n === 1 ? 'Simple' : 'Doublé'}</button>)}
               </div>
               <Compteur label={`Longueur tendue (max ${max} cm)`} valeur={b.longueurCm} pas={5} min={40} max={max} unite=" cm" changer={n => setBande({ ...b, longueurCm: n })} />
               <p className="note">Distance entre les deux bouts de la boucle, lue sur tes repères.</p>
+              {bandeAbsente && <p className="securite">Choisis une de tes boucles.</p>}
               {tropLong && <p className="securite">Trop étiré : reste sous {max} cm.</p>}
             </>
           )}
@@ -213,7 +217,7 @@ function PasExercice({ seance, ligne, origine, profil, series, suivant }:
               {[0, 1, 2, 3, 4].map(n => <button key={n} aria-pressed={reserve === n} onClick={() => setReserve(n)}>{n === 4 ? '4+' : n}</button>)}
             </div>
           </fieldset>
-          <button className="principal" disabled={reserve === null || tropLong} onClick={noter}>Valider la série</button>
+          <button className="principal" disabled={reserve === null || tropLong || bandeAbsente} onClick={noter}>Valider la série</button>
         </section>
       )}
 

@@ -73,3 +73,6 @@ table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-num
 .semaines { list-style:none; padding:0; } .semaines li { display:flex; justify-content:space-between; gap:.5rem; padding:.45rem .6rem; border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }
 .semaines li[aria-current] { background:var(--carte); border:2px solid var(--ambre); border-radius:.6rem; font-weight:700; }
 .semaines small { display:block; font-weight:400; color:var(--doux); } .semaines li > span:last-child { text-align:right; white-space:nowrap; }
+.maj { position:fixed; left:.5rem; right:.5rem; bottom:calc(env(safe-area-inset-bottom) + 4.5rem); display:flex; align-items:center; justify-content:space-between; gap:.5rem; background:var(--carte); border:2px solid var(--ambre); border-radius:.75rem; padding:.5rem .75rem; z-index:2; }
+.choix.jours { flex-wrap:nowrap; gap:.25rem; } .choix.jours > button { flex:1 1 0; min-width:0; padding:.4rem 0; font-size:.9rem; }
+.bande-reglage { border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }

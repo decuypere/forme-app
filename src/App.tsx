@@ -7,6 +7,7 @@ import Bibliotheque from './screens/Bibliotheque'
 import Reglages from './screens/Reglages'
 import Progres from './screens/Progres'
 import Calendrier from './screens/Calendrier'
+import MiseAJour from './ui/MiseAJour'
 import Questionnaire from './screens/Questionnaire'
 
 const onglets = [['accueil', 'Accueil'], ['progres', 'Progrès'], ['calendrier', 'Calendrier'], ['exercices', 'Exercices'], ['reglages', 'Réglages']] as const
@@ -29,7 +30,8 @@ export default function App() {
       {onglet === 'progres' && <Progres donnees={{ seances, series, profil }} cardio={cardio} />}
       {onglet === 'calendrier' && <Calendrier donnees={{ seances, series, profil }} />}
       {onglet === 'exercices' && <Bibliotheque profil={profil} />}
-      {onglet === 'reglages' && <Reglages kettlebells={profil.kettlebells ?? [8]} />}
+      {onglet === 'reglages' && <Reglages profil={profil} />}
+      <MiseAJour />
       <nav>
         {onglets.map(([k, t]) => <button key={k} aria-current={onglet === k ? 'page' : undefined} onClick={() => { window.scrollTo(0, 0); setOnglet(k) }}>{t}</button>)}
       </nav>

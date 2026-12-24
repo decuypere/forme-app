@@ -4,7 +4,7 @@ import elastiques from '../data/elastiques.json'
 import { contenuSeance, exo, phaseDe, programme, variantePlusFacile, jourISO, semaineAllegee, type LignePrevue } from './programme'
 import type { Elastique, NomSeance, Profil, Seance, Serie } from './types'
 
-export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste'> }
+export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste' | 'bandes' | 'jours' | 'dernierExport'> }
 
 export interface Recommandation extends LignePrevue {
   origine: string
@@ -128,12 +128,15 @@ function leviersDe(exercice: string): Levier[] {
 }
 
 const rangBande = (id: string) => elastiques.bandes.findIndex(b => b.id === id)
+/** La boucle plus forte que tu possèdes. */
+const bandeSuivante = (id: string, d: Donnees) =>
+  elastiques.bandes.slice(rangBande(id) + 1).find(b => !d.profil?.bandes || d.profil.bandes.includes(b.id))
 const chargeSuivante = (kg: number, d: Donnees) => [...(d.profil?.kettlebells ?? [8])].sort((a, b) => a - b).find(x => x > kg)
 
 function prochainLevier(exercice: string, e: Etat, d: Donnees): Levier | undefined {
   return leviersDe(exercice).find(l => {
     if (l === 'charge') return !e.chargeRefusee && chargeSuivante(e.chargeKg, d) !== undefined
-    if (l === 'bande') return !!e.bande && rangBande(e.bande.id) < elastiques.bandes.length - 1 && !e.paliers.includes('bande')
+    if (l === 'bande') return !!e.bande && !!bandeSuivante(e.bande.id, d) && !e.paliers.includes('bande')
     if (l === 'variante') return !!plusDifficile[exercice] && !e.paliers.includes(l)
     return !e.paliers.includes(l)
   })
@@ -198,7 +201,7 @@ function evaluer(exercice: string, e: Etat, o: Occurrence, d: Donnees) {
     e.cible = min
     if (levier === 'charge') { e.chargeKg = chargeSuivante(e.chargeKg, d)!; e.raison = `Objectif réussi 2 fois : passe à ${e.chargeKg} kg et repars du bas.` }
     else if (levier === 'bande') {
-      e.bande = { ...e.bande!, id: elastiques.bandes[rangBande(e.bande!.id) + 1].id }
+      e.bande = { ...e.bande!, id: bandeSuivante(e.bande!.id, d)!.id }
       e.raison = `Objectif réussi 2 fois : passe à la boucle « ${elastiques.bandes[rangBande(e.bande.id)].nom} ».`
     } else if (levier === 'variante') e.raison = `Objectif réussi 2 fois : passe à « ${exo(plusDifficile[exercice]).nom} ».`
     else if (levier === 'serie') e.raison = 'Objectif réussi 2 fois : une série de plus.'

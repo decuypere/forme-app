@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { contenuSeance, exercices, exo, longueurMaxCm, lundiDeDepart, programme, semaineCourante, variantePlusFacile } from '../src/lib/programme'
+import { contenuSeance, exercices, exo, joursValides, longueurMaxCm, lundiDeDepart, programme, semaineCourante, variantePlusFacile } from '../src/lib/programme'
 import { db, exporter, importer } from '../src/lib/db'
 
 const seances = ['A', 'B', 'C'] as const
@@ -56,5 +56,20 @@ describe('export et import', () => {
     expect(await db.series.count()).toBe(1)
     await expect(importer('{"app":"autre"}')).rejects.toThrow()
     expect(await db.series.count()).toBe(1)
+  })
+})
+
+describe('réglages', () => {
+  it('accepte 3 jours non consécutifs seulement', () => {
+    expect(joursValides([1, 3, 5])).toBe(true)
+    expect(joursValides([2, 4, 0])).toBe(true)
+    expect(joursValides([1, 2, 4])).toBe(false)
+    expect(joursValides([0, 1, 4])).toBe(false)
+    expect(joursValides([1, 3])).toBe(false)
+  })
+  it('applique la limite du fabricant seulement si elle est plus basse', () => {
+    expect(longueurMaxCm(1, 180)).toBe(180)
+    expect(longueurMaxCm(2, 180)).toBe(90)
+    expect(longueurMaxCm(1, 500)).toBe(220)
   })
 })

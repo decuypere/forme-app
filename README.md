@@ -21,4 +21,4 @@ Les données restent sur le téléphone (IndexedDB), sans compte ni serveur.
 - [x] 1. Données et séance guidée
 - [x] 2. Règles de progression et simulation de 26 semaines
 - [x] 3. Suivi, graphiques, calendrier, cardio
-- [ ] 4. Hors ligne et finitions
+- [x] 4. Hors ligne et finitions

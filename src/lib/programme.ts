@@ -64,8 +64,12 @@ const plusFacile: Record<string, string> = {
 }
 export const variantePlusFacile = (id: string): string | null => plusFacile[id] ?? null
 
-/** Longueur tendue maximale autorisée, en cm, entre les deux bouts de la boucle. */
-export function longueurMaxCm(brins: 1 | 2): number {
-  const aPlat = elastiques.tourCompletCm / 2 / brins
-  return Math.round(aPlat * elastiques.facteurEtirementMax)
+/** Longueur tendue maximale, en cm. La limite du fabricant (boucle simple) l'emporte si elle est plus basse. */
+export function longueurMaxCm(brins: 1 | 2, fabricantCm?: number): number {
+  const prudente = (elastiques.tourCompletCm / 2) * elastiques.facteurEtirementMax
+  return Math.round(Math.min(prudente, fabricantCm || prudente) / brins)
 }
+
+/** Trois jours, jamais deux de suite (dimanche et lundi se suivent). 0 = dimanche. */
+export const joursValides = (jours: number[]) =>
+  jours.length === 3 && new Set(jours).size === 3 && jours.every(j => !jours.includes((j + 1) % 7))

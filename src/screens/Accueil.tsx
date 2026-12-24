@@ -15,8 +15,9 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
   const phase = phaseDe(sem)
   const allegee = enCours ? enCours.allegee ?? semaineAllegee(sem) : legere
   const faiteAujourdhui = seances.some(s => s.statut === 'terminee' && s.date === jourISO(d))
-  const jourPrevu = programme.jours.includes(d.getDay())
-  const prochainJour = [1, 2, 3, 4, 5, 6, 7].map(i => (d.getDay() + i) % 7).find(j => programme.jours.includes(j))!
+  const jours = donnees.profil?.jours ?? programme.jours
+  const jourPrevu = jours.includes(d.getDay())
+  const prochainJour = [1, 2, 3, 4, 5, 6, 7].map(i => (d.getDay() + i) % 7).find(j => jours.includes(j))!
   const raison = enCours ? 'Tu as une séance commencée, reprends où tu en étais.'
     : faiteAujourdhui ? `Séance faite aujourd'hui, récupère jusqu'à ${noms[prochainJour]}.`
     : jourPrevu ? "C'est un de tes jours d'entraînement."
@@ -27,6 +28,10 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
   // sans variante plus facile, l'exercice est retiré : on le dit
   const retires = contenuSeance(sem, nom, false, allegee).filter(l => !plan.some(p => p.origine === l.exercice) && l.exercice !== 'swing')
 
+  const { dernierExport } = donnees.profil ?? {}
+  const aExporter = seances.filter(s => s.statut === 'terminee').length >= 3
+    && (!dernierExport || Date.parse(jourISO(d)) - Date.parse(dernierExport) > 14 * 86400000)
+
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({
       date: jourISO(d), nom, semaine: sem, allegee, statut: 'en-cours', etape: 0, remplacements: {}, ignores: [], douleurs: [],
@@ -36,6 +41,7 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
 
   return (
     <main>
+      {aExporter && <p className="raison">Pense à sauvegarder : Réglages, puis Exporter. Ta dernière sauvegarde a plus de 14 jours ou n'existe pas.</p>}
       <p className="surtitre">Semaine {sem} sur 26 · {phase.nom}</p>
       <h1>Séance {nom}</h1>
       <p className="raison">{raison}</p>
