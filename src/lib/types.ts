@@ -33,7 +33,7 @@ export interface Serie {
 }
 export type Intensite = 'tranquille' | 'moderee' | 'soutenue'
 export interface Cardio { id?: number; date: string; minutes: number; intensite: Intensite }
-export interface Douleur { exercice: string; date: string }
+export interface Douleur { exercice: string; date: string; origine?: string; etape?: number; remplaceAvant?: string }
 export interface Seance {
   id?: number; date: string; nom: NomSeance; semaine: number
   statut: 'en-cours' | 'terminee' | 'abandonnee'

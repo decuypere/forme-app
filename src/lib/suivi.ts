@@ -68,3 +68,27 @@ export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] 
     }
   })
 }
+
+const jourNom = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+
+/** Résumé affiché à la fin d'une séance. */
+export function bilan(d: Donnees, seanceId: number, aujourdhui: string) {
+  const series = d.series.filter(s => s.seanceId === seanceId)
+  const avec = new Set(d.series.map(s => s.seanceId))
+  const cetteSemaine = d.seances.filter(s => avec.has(s.id!) && lundiDe(s.date) === lundiDe(aujourdhui)).length
+  let progres: { exercice: string; de: number; a: number } | undefined
+  for (const id of new Set(series.map(s => s.exercice))) {
+    const h = historiqueExercice(d, id)
+    if (h.length < 2) continue
+    const [avant, apres] = h.slice(-2)
+    // on compare à charge égale seulement
+    if (apres.meilleur > avant.meilleur && apres.chargeKg === avant.chargeKg && apres.elastique?.id === avant.elastique?.id) {
+      progres = { exercice: id, de: avant.meilleur, a: apres.meilleur }
+      break
+    }
+  }
+  const jours = d.profil?.jours ?? programme.jours
+  const j = new Date(aujourdhui).getUTCDay()
+  const prochain = jourNom[[1, 2, 3, 4, 5, 6, 7].map(i => (j + i) % 7).find(x => jours.includes(x))!]
+  return { series: series.length, cetteSemaine, progres, prochain }
+}

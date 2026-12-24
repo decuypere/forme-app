@@ -77,3 +77,14 @@ table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-num
 .choix.jours { flex-wrap:nowrap; gap:.25rem; } .choix.jours > button { flex:1 1 0; min-width:0; padding:.4rem 0; font-size:.9rem; }
 .bande-reglage { border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }
 .marche > summary { justify-content:center; text-align:center; border:2px solid color-mix(in srgb, var(--doux) 35%, transparent); border-radius:.75rem; background:var(--carte); padding:.4rem .9rem; margin:.25rem 0 .75rem; }
+.secondaire { width:100%; margin:.75rem 0; }
+.resume { width:100%; display:flex; justify-content:space-between; gap:.5rem; text-align:left; margin:.25rem 0; } .resume span:last-child { text-decoration:underline; }
+.faites { list-style:none; padding:0; margin:.5rem 0; } .faites li { margin:.3rem 0; }
+.faites button { width:100%; display:flex; align-items:center; gap:.3rem; font-weight:400; text-align:left; } .faites button span { margin-left:auto; text-decoration:underline; color:var(--doux); }
+.repos.bientot { background:var(--ambre); color:#241a02; }
+.saisie.reprends { border:3px solid var(--ambre); }
+.signal { background:var(--ambre); color:#241a02; font-weight:700; text-align:center; border-radius:.6rem; padding:.5rem; margin-top:.75rem; }
+.notee { display:flex; align-items:center; justify-content:space-between; gap:.5rem; background:var(--carte); border:2px solid var(--rouge); border-radius:.75rem; padding:.4rem .75rem; margin:.5rem 0; font-size:.9rem; }
+.panneau .securite button { width:100%; }
+.bilan { text-align:center; padding-top:25vh; }
+.faites button em { font-style:normal; }

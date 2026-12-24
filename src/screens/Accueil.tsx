@@ -65,7 +65,7 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
       </ul>
       {retires.length > 0 && <p className="raison">Retiré 2 semaines à cause d'une douleur : {retires.map(l => exo(l.exercice).nom).join(', ')}. Si elle persiste, consulte un médecin.</p>}
       <p className="note">Environ 45 min, échauffement et retour au calme compris.</p>
-      <div className="bas"><button className="principal" onClick={commencer}>{enCours ? 'Reprendre' : 'Commencer'}</button></div>
+      <div className="bas"><button className={faiteAujourdhui && !enCours ? 'secondaire' : 'principal'} onClick={commencer}>{enCours ? 'Reprendre' : faiteAujourdhui ? 'Faire une autre séance' : 'Commencer'}</button></div>
       <details className="marche">
         <summary>+ Noter ma marche · {marche.moderees} / {objectifCardio(sem)} min cette semaine</summary>
         <SaisieMarche />

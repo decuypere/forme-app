@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { calendrier, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
+import { bilan, calendrier, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
 import { db, exporter, importer } from '../src/lib/db'
 import type { Donnees } from '../src/lib/progression'
 
@@ -46,5 +46,17 @@ describe('sauvegardes', () => {
     expect(await db.cardio.count()).toBe(1)
     await importer(JSON.stringify({ app: 'forme', version: 1, profil: [], seances: [], series: [] }))
     expect(await db.cardio.count()).toBe(0)
+  })
+})
+
+describe('bilan de séance', () => {
+  it('compte les séries et signale un progrès à charge égale', () => {
+    const plus: Donnees = {
+      seances: [...d.seances, { ...d.seances[0], id: 2, date: '2027-01-06' }],
+      series: [...d.series, { seanceId: 2, exercice: 'squat-goblet', numero: 1, valeur: 11, reserve: 2, chargeKg: 8, date: '2027-01-06' }],
+    }
+    expect(bilan(plus, 2, '2027-01-06')).toEqual({ series: 1, cetteSemaine: 2, progres: { exercice: 'squat-goblet', de: 10, a: 11 }, prochain: 'vendredi' })
+    plus.series.at(-1)!.chargeKg = 12
+    expect(bilan(plus, 2, '2027-01-06').progres).toBeUndefined()
   })
 })
