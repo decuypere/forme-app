@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { db } from '../lib/db'
+import { materielNom } from '../ui/texte-outils'
 import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO, semaineAllegee } from '../lib/programme'
 import { planSeance, sansSeance, semaineProgramme, type Donnees } from '../lib/progression'
 import type { Cardio, Seance } from '../lib/types'
@@ -39,6 +41,8 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
   for (const l of plan) compte.set(l.raison, (compte.get(l.raison) ?? 0) + 1)
   const commune = [...compte].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1])[0]?.[0]
   const marche = cardioSemaines(cardio, jourISO(d), 1)[0]
+  const materiel = [...new Set(plan.flatMap(l => exo(l.exercice).materiel))].map(m => materielNom[m]).filter(Boolean)
+  const [carte, setCarte] = useState(() => localStorage.getItem('forme-carte') !== 'vue')
 
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({
@@ -54,7 +58,19 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
       <p className="raison">{raison}</p>
       {!enCours && reprise && <p className="raison">{reprise}</p>}
       {allegee && <p className="raison">Semaine allégée : une série de moins pour récupérer.</p>}
-      {commune && <p className="note">Sauf mention sous un exercice : {commune}</p>}
+      {carte && !seances.length && (
+        <section className="carte">
+          <h2>Comment ça marche</h2>
+          <ul>
+            <li>45 minutes : échauffement, exercices, retour au calme.</li>
+            <li>Après chaque série, note combien tu aurais pu en faire en plus.</li>
+            <li>Garde toujours un peu de marge. « J'ai mal » arrête l'exercice.</li>
+          </ul>
+          <button onClick={() => { localStorage.setItem('forme-carte', 'vue'); setCarte(false) }}>Compris</button>
+        </section>
+      )}
+      <p><b>Prépare :</b> {materiel.join(', ') || 'un peu de place'}.</p>
+      {commune && <p className="note">{commune.startsWith('Première fois') ? 'Nouveaux exercices : commence en bas de la fourchette.' : `Pour la plupart : ${commune}`}</p>}
       <ul className="liste">
         {plan.map((l, i) => (
           <li key={i}>

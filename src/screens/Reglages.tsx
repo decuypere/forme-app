@@ -1,15 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { db, exporter, importer } from '../lib/db'
 import { jourISO, joursValides, longueurMaxCm, programme } from '../lib/programme'
+import ChoixCouleur from '../ui/Couleur'
 import elastiques from '../data/elastiques.json'
 import type { Profil } from '../lib/types'
 
 const semaine = [[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']] as const
 const installee = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
-const maj = (changement: Partial<Profil>) => void db.profil.update(1, changement)
 
 export default function Reglages({ profil }: { profil: Profil }) {
   const [message, setMessage] = useState('')
+  const [etatReglage, setEtatReglage] = useState('')
+  useEffect(() => {
+    if (etatReglage !== 'Enregistré.') return
+    const t = setTimeout(() => setEtatReglage(''), 2500)
+    return () => clearTimeout(t)
+  }, [etatReglage])
+  const maj = (changement: Partial<Profil>) => void db.profil.update(1, changement).then(() => setEtatReglage('Enregistré.'))
   const [jours, setJours] = useState(profil.jours ?? programme.jours)
   const kettlebells = profil.kettlebells ?? [8]
   const bandes = profil.bandes ?? elastiques.bandes.map(b => b.id)
@@ -33,7 +40,7 @@ export default function Reglages({ profil }: { profil: Profil }) {
       a.click()
       URL.revokeObjectURL(a.href)
     }
-    maj({ dernierExport: jourISO(new Date()) })
+    void db.profil.update(1, { dernierExport: jourISO(new Date()) })
   }
 
   async function charger(f?: File) {
@@ -49,13 +56,13 @@ export default function Reglages({ profil }: { profil: Profil }) {
 
       <h2>Mes données</h2>
       <p>Elles restent sur ce téléphone. {profil.dernierExport ? `Dernière sauvegarde : ${profil.dernierExport.split('-').reverse().join('/')}.` : 'Aucune sauvegarde pour le moment.'}</p>
-      <button className="principal" onClick={sauver}>Exporter</button>
+      <button className="secondaire" onClick={sauver}>Exporter</button>
       <label>Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={e => { void charger(e.target.files?.[0]); e.target.value = '' }} /></label>
       {message && <p role="status">{message}</p>}
 
       <h2>Jours d'entraînement</h2>
       <div className="choix jours">{semaine.map(([j, t]) => <button key={j} aria-pressed={jours.includes(j)} onClick={() => basculerJour(j)}>{t}</button>)}</div>
-      <p className="note" role="status">{joursValides(jours) ? 'Enregistré.' : 'Choisis 3 jours, jamais deux de suite. Rien ne change tant que ce n\'est pas le cas.'}</p>
+      {!joursValides(jours) && <p className="note" role="status">Choisis 3 jours, jamais deux de suite. Rien ne change tant que ce n'est pas le cas.</p>}
 
       <h2>Kettlebells que tu possèdes</h2>
       <div className="choix">
@@ -73,14 +80,20 @@ export default function Reglages({ profil }: { profil: Profil }) {
               onChange={e => maj({ bandes: e.target.checked ? [...bandes, b.id] : bandes.filter(x => x !== b.id) })} />
             {b.nom} : {b.livres} ({b.kg})
           </label>
-          <label>Couleur<input defaultValue={profil.couleurs[b.id] ?? ''} onBlur={e => maj({ couleurs: { ...profil.couleurs, [b.id]: e.target.value.trim() } })} /></label>
+          <ChoixCouleur label="Couleur" valeur={profil.couleurs[b.id]} changer={c => maj({ couleurs: { ...profil.couleurs, [b.id]: c } })} />
         </div>
       ))}
       <label>Étirement maximal du fabricant, en cm (si tu le trouves)
         <input type="number" inputMode="numeric" min="110" max="400" defaultValue={profil.etirementMaxCm ?? ''}
-          onBlur={e => { const n = Number(e.target.value); maj({ etirementMaxCm: n >= 110 ? n : undefined }) }} />
+          onBlur={e => {
+            const n = Number(e.target.value)
+            if (e.target.value && (n < 110 || n > 400)) return setEtatReglage('Étirement non enregistré : entre une valeur de 110 à 400 cm.')
+            maj({ etirementMaxCm: n || undefined })
+          }} />
       </label>
       <p>Limite appliquée : {longueurMaxCm(1, profil.etirementMaxCm)} cm en simple, {longueurMaxCm(2, profil.etirementMaxCm)} cm en doublé. La limite prudente du coach (2 fois la longueur au repos) n'est jamais dépassée.</p>
+
+      {etatReglage && <p className="toast" role="status">{etatReglage}</p>}
 
       <h2>D'où viennent les conseils</h2>
       <p><b>OMS :</b> 150 à 300 min d'activité modérée par semaine et renforcement au moins 2 jours.</p>

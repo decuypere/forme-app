@@ -8,19 +8,19 @@ export default function Fiche({ exercice: e, video, onVideo }: { exercice: Exerc
       <Illustration exercice={e} />
       {e.securite && (
         <section className="securite">
-          <h3>Vérifie l'élastique</h3>
+          <h2>Vérifie l'élastique</h2>
           <ul>{e.securite.map(x => <li key={x}>{x}</li>)}</ul>
         </section>
       )}
-      <h3>Position de départ</h3>
+      <h2>Position de départ</h2>
       <p><Texte>{e.depart}</Texte></p>
-      <h3>Mouvement et respiration</h3>
+      <h2>Mouvement et respiration</h2>
       <ol>{e.etapes.map(x => <li key={x}><Texte>{x}</Texte></li>)}</ol>
-      <h3>Tu dois sentir</h3>
+      <h2>Tu dois sentir</h2>
       <p><Texte>{e.sentir}</Texte></p>
-      <h3>Erreurs fréquentes</h3>
+      <h2>Erreurs fréquentes</h2>
       <ul>{e.erreurs.map(([err, fix]) => <li key={err}><b>{err}.</b> <Texte>{fix}</Texte></li>)}</ul>
-      <h3>Variantes</h3>
+      <h2>Variantes</h2>
       <p><b>Plus facile :</b> <Texte>{e.facile}</Texte></p>
       <p><b>Plus difficile :</b> <Texte>{e.difficile}</Texte></p>
       {video?.startsWith('https://') && <p><a href={video} target="_blank" rel="noreferrer">Voir ma vidéo validée</a></p>}

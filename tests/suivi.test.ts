@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { bilan, calendrier, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
+import { bilan, calendrier, joursDeLaSemaine, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
 import { db, exporter, importer } from '../src/lib/db'
 import type { Donnees } from '../src/lib/progression'
 
@@ -58,5 +58,11 @@ describe('bilan de séance', () => {
     expect(bilan(plus, 2, '2027-01-06')).toEqual({ series: 1, cetteSemaine: 2, progres: { exercice: 'squat-goblet', de: 10, a: 11 }, prochain: 'vendredi' })
     plus.series.at(-1)!.chargeKg = 12
     expect(bilan(plus, 2, '2027-01-06').progres).toBeUndefined()
+  })
+})
+
+describe('semaine en cours', () => {
+  it('distingue fait, non fait, prévu et repos', () => {
+    expect(joursDeLaSemaine(d, '2027-01-07').map(j => j.etat)).toEqual(['fait', 'repos', 'manque', 'repos', 'prevu', 'repos', 'repos'])
   })
 })

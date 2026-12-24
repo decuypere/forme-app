@@ -8,12 +8,12 @@ export default function Graphe({ titre, points, type, repere, max }:
   const [choisi, setChoisi] = useState<number | null>(null)
   if (!points.length) return null
   const haut = Math.max(max ?? 0, repere ?? 0, ...points.map(p => p.valeur), 1)
-  const [L, H, g, b] = [340, 150, 30, 20]
+  const [L, H, g, b] = [340, 160, 34, 24]
   const pas = (L - g) / points.length
   const x = (i: number) => g + pas * (i + 0.5)
   const y = (v: number) => 8 + (H - b - 8) * (1 - v / haut)
   const i = choisi ?? points.length - 1
-  const tous = Math.ceil(points.length / 6)
+  const tous = Math.ceil(points.length / 4)
   return (
     <div className="graphe">
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={titre}>

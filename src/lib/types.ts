@@ -41,4 +41,6 @@ export interface Seance {
   // état de reprise : l'application peut être fermée en pleine séance
   etape: number; remplacements: Record<string, string>; ignores: string[]
   douleurs: Douleur[]; ressenti?: number
+  // repos en cours, pour le retrouver après une fermeture de l'application
+  reposFin?: number; reposExercice?: string
 }

@@ -48,7 +48,7 @@ export function historiqueExercice(d: Donnees, exercice: string): PointExercice[
     }))
 }
 
-export interface SemaineCalendrier { semaine: number; phase: number; allegee: boolean; courante: boolean; seances: number; lundi?: string }
+export interface SemaineCalendrier { semaine: number; phase: number; allegee: boolean; courante: boolean; seances: number; lundi?: string; premier?: string; dernier?: string }
 
 /** Les 26 semaines : séances faites, et dates prévues à partir d'aujourd'hui (elles glissent en cas d'arrêt). */
 export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] {
@@ -64,6 +64,8 @@ export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] 
       allegee: courante ? actuelle.allegee : semaineAllegee(semaine),
       courante,
       seances: seances.length,
+      premier: seances.map(s => s.date).sort()[0],
+      dernier: seances.map(s => s.date).sort().at(-1),
       lundi: semaine >= actuelle.semaine ? ajouterJours(lundiDe(aujourdhui), (semaine - actuelle.semaine) * 7) : seances.length ? lundiDe(seances.at(-1)!.date) : undefined,
     }
   })
@@ -91,4 +93,18 @@ export function bilan(d: Donnees, seanceId: number, aujourdhui: string) {
   const j = new Date(aujourdhui).getUTCDay()
   const prochain = jourNom[[1, 2, 3, 4, 5, 6, 7].map(i => (j + i) % 7).find(x => jours.includes(x))!]
   return { series: series.length, cetteSemaine, progres, prochain }
+}
+
+/** Les 7 jours de la semaine en cours : faits, prévus ou repos. */
+export function joursDeLaSemaine(d: Donnees, aujourdhui: string) {
+  const prevus = d.profil?.jours ?? programme.jours
+  const avec = new Set(d.series.map(s => s.seanceId))
+  // avant la toute première séance, rien n'est « manqué »
+  const premier = d.seances.map(s => s.date).sort()[0]
+  const faits = new Set(d.seances.filter(s => avec.has(s.id!)).map(s => s.date))
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = ajouterJours(lundiDe(aujourdhui), i)
+    const etat = faits.has(date) ? 'fait' : prevus.includes((i + 1) % 7) ? (date >= aujourdhui ? 'prevu' : premier && date >= premier ? 'manque' : 'repos') : 'repos'
+    return { date, etat: etat as 'fait' | 'prevu' | 'manque' | 'repos', aujourdhui: date === aujourdhui }
+  })
 }

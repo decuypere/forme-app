@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from '../ui/useLive'
 import { db } from '../lib/db'
 import { exo, longueurMaxCm, phaseDe, programme, variantePlusFacile, jourISO } from '../lib/programme'
@@ -10,6 +10,8 @@ import { mmss, useEcranAllume, useRebours } from '../ui/outils'
 import { armerSon, useBips } from '../ui/son'
 import { bilan } from '../lib/suivi'
 import Illustration from '../ui/Illustration'
+import ChoixCouleur, { Pastille } from '../ui/Couleur'
+import { materielNom, pluriel } from '../ui/texte-outils'
 import type { Elastique, Etape, Profil, Seance as TSeance, Serie } from '../lib/types'
 
 type Pas = { genre: 'echauffement' | 'calme'; titre: string; liste: Etape[] } | { genre: 'exercice'; ligne: Recommandation; origine: string }
@@ -55,7 +57,7 @@ export default function Seance({ id, profil, quitter }: { id: number; profil: Pr
     return (
       <main className="bilan">
         <h1>Séance faite</h1>
-        <p className="objectif">{b.series} séries · {b.cetteSemaine} séance{b.cetteSemaine > 1 ? 's' : ''} cette semaine</p>
+        <p className="objectif">{pluriel(b.series, 'série')} · {pluriel(b.cetteSemaine, 'séance')} cette semaine</p>
         {b.progres && <p><b>Tu progresses :</b> {exo(b.progres.exercice).nom}, de {b.progres.de} à {b.progres.a}{exo(b.progres.exercice).mesure === 'secondes' ? ' s' : ' répétitions'}.</p>}
         <p>Prochaine séance : {b.prochain}. Le repos fait partie de l'entraînement.</p>
         <button className="principal" onClick={quitter}>Retour à l'accueil</button>
@@ -76,7 +78,7 @@ export default function Seance({ id, profil, quitter }: { id: number; profil: Pr
   return (
     <main className="seance">
       <header>
-        <button onClick={quitter}>Pause</button>
+        <button onClick={() => { void db.seances.update(id, { reposFin: undefined }); quitter() }}>Pause</button>
         <span>{i + 1} / {pas.length}{allume ? ' · écran allumé' : ''}</span>
         <button onClick={() => { if (confirm('Arrêter cette séance ? Les séries notées restent enregistrées.')) void terminer('abandonnee') }}>Arrêter</button>
       </header>
@@ -85,7 +87,7 @@ export default function Seance({ id, profil, quitter }: { id: number; profil: Pr
         <div className="notee" role="status"><span>Douleur notée : {exo(derniereDouleur.exercice).nom}.</span><button onClick={annulerDouleur}>Annuler</button></div>
       )}
       {p.genre === 'exercice'
-        ? <PasExercice key={`${i}-${p.ligne.exercice}`} seance={seance} ligne={p.ligne} origine={p.origine} profil={profil} series={series} etape={i} suivant={() => aller(i + 1)} arreter={() => void terminer('abandonnee')} />
+        ? <PasExercice key={`${i}-${p.ligne.exercice}`} seance={seance} ligne={p.ligne} origine={p.origine} profil={profil} series={series} etape={i} apres={pas[i + 1]?.genre === 'exercice' ? (pas[i + 1] as Extract<Pas, { genre: 'exercice' }>).ligne.exercice : undefined} suivant={() => aller(i + 1)} arreter={() => void terminer('abandonnee')} />
         : <PasListe key={p.genre} titre={p.titre} liste={p.liste} suivant={p.genre === 'echauffement' ? () => aller(i + 1) : undefined} fin={r => terminer('terminee', r)} />}
       {i > 0 && <button className="lien" onClick={() => aller(i - 1)}>Revenir à l'étape précédente</button>}
     </main>
@@ -93,24 +95,39 @@ export default function Seance({ id, profil, quitter }: { id: number; profil: Pr
 }
 
 function PasListe({ titre, liste, suivant, fin }: { titre: string; liste: Etape[]; suivant?: () => void; fin: (ressenti: number) => void }) {
-  const [chrono, setChrono] = useState<{ n: number; fin: number } | null>(null)
-  const reste = useRebours(chrono?.fin ?? null)
-  useBips(chrono?.fin ?? null)
+  const [courant, setCourant] = useState(0)
+  const [finChrono, setFinChrono] = useState<number | null>(null)
+  const reste = useRebours(finChrono)
+  useBips(finChrono)
   const [ressenti, setRessenti] = useState<number>()
+  const lancer = (n: number) => { setCourant(n); setFinChrono(n < liste.length ? Date.now() + liste[n].secondes * 1000 : null) }
+
+  // les mouvements s'enchaînent ; on attend la fin du bip long avant de passer au suivant
+  useEffect(() => {
+    if (finChrono === null || reste > 0 || Date.now() < finChrono) return
+    const t = setTimeout(() => lancer(courant + 1), 700)
+    return () => clearTimeout(t)
+  }, [finChrono, reste])
+
+  const actuel = liste[courant]
   return (
     <>
       <h1>{titre}</h1>
-      <ul className="etapes">
-        {liste.map((e, n) => (
-          <li key={e.nom}>
-            <div><b>{e.nom}</b><p><Texte>{e.consigne}</Texte></p></div>
-            <button onClick={() => { armerSon(); setChrono({ n, fin: Date.now() + e.secondes * 1000 }) }}>
-              {chrono?.n === n ? (reste ? mmss(reste) : 'Fait') : mmss(e.secondes)}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {suivant ? <button className="principal" onClick={suivant}>Passer aux exercices</button> : (
+      {actuel ? (
+        <section className="repos">
+          <span>{courant + 1} sur {liste.length}</span>
+          <h2>{actuel.nom}</h2>
+          <p><Texte>{actuel.consigne}</Texte></p>
+          <strong>{mmss(finChrono ? reste : actuel.secondes)}</strong>
+          {finChrono
+            ? <div className="choix"><button onClick={() => setFinChrono(null)}>Arrêter le chrono</button><button onClick={() => lancer(courant + 1)}>Mouvement suivant</button></div>
+            : <button className="principal" onClick={() => { armerSon(); lancer(courant) }}>Démarrer</button>}
+        </section>
+      ) : <section className="repos"><strong>Terminé</strong></section>}
+      <ol className="etapes">
+        {liste.map((e, n) => <li key={e.nom} className={n < courant ? 'faite' : n === courant ? 'en-cours' : ''}><span>{e.nom}</span><span>{n < courant ? 'fait' : mmss(e.secondes)}</span></li>)}
+      </ol>
+      {suivant ? <button className={actuel ? 'secondaire' : 'principal'} onClick={suivant}>Passer aux exercices</button> : (
         <>
           <fieldset>
             <legend>Comment était la séance ?</legend>
@@ -120,7 +137,7 @@ function PasListe({ titre, liste, suivant, fin }: { titre: string; liste: Etape[
               ))}
             </div>
           </fieldset>
-          <button className="principal" disabled={!ressenti} onClick={() => fin(ressenti!)}>Terminer la séance</button>
+          <button className="principal" disabled={!ressenti} onClick={() => fin(ressenti!)}>{ressenti ? 'Terminer la séance' : 'Choisis ton ressenti'}</button>
         </>
       )}
     </>
@@ -144,11 +161,12 @@ function Compteur({ label, valeur, pas = 1, min = 0, max = 300, unite = '', chan
 const enTexte = (b: Elastique) => `${elastiques.bandes.find(x => x.id === b.id)?.nom} · ${b.brins === 1 ? 'simple' : 'doublé'} · ${b.longueurCm} cm`
 const reserves = [0, 1, 2, 3, 4]
 
-function Reserve({ valeur, changer }: { valeur: number | null; changer: (n: number) => void }) {
+function Reserve({ valeur, mesure, changer }: { valeur: number | null; mesure: 'reps' | 'secondes'; changer: (n: number) => void }) {
   return (
     <fieldset>
-      <legend><Texte>Combien en réserve ?</Texte></legend>
+      <legend><Texte>{mesure === 'reps' ? 'Combien en réserve ?' : 'Quelle marge te restait-il ?'}</Texte></legend>
       <div className="choix">{reserves.map(n => <button key={n} aria-pressed={valeur === n} onClick={() => changer(n)}>{n === 4 ? '4+' : n}</button>)}</div>
+      <p className="note">{mesure === 'reps' ? "0 : impossible d'en faire une de plus. 2 ou 3 : idéal. 4+ : très facile." : '0 : à bout. 2 ou 3 : un peu de marge, idéal. 4+ : très facile.'}</p>
     </fieldset>
   )
 }
@@ -172,7 +190,7 @@ function Faites({ faites, mesure }: { faites: Serie[]; mesure: 'reps' | 'seconde
       {edite && (
         <div className="saisie">
           <Compteur label={mesure === 'reps' ? 'Répétitions' : 'Secondes'} valeur={edite.valeur} pas={mesure === 'reps' ? 1 : 5} changer={valeur => setEdite({ ...edite, valeur })} />
-          <Reserve valeur={edite.reserve} changer={reserve => setEdite({ ...edite, reserve })} />
+          <Reserve mesure={mesure} valeur={edite.reserve} changer={reserve => setEdite({ ...edite, reserve })} />
           <button className="principal" onClick={() => { void db.series.put(edite); setEdite(null) }}>Enregistrer la correction</button>
           <button className="lien" onClick={() => { if (confirm('Supprimer cette série ?')) { void db.series.delete(edite.id!); setEdite(null) } }}>Supprimer cette série</button>
         </div>
@@ -181,8 +199,8 @@ function Faites({ faites, mesure }: { faites: Serie[]; mesure: 'reps' | 'seconde
   )
 }
 
-function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, arreter }:
-  { seance: TSeance; ligne: Recommandation; origine: string; profil: Profil; series: Serie[]; etape: number; suivant: () => void; arreter: () => void }) {
+function PasExercice({ seance, ligne, origine, profil, series, etape, apres, suivant, arreter }:
+  { seance: TSeance; ligne: Recommandation; origine: string; profil: Profil; series: Serie[]; etape: number; apres?: string; suivant: () => void; arreter: () => void }) {
   const e = exo(ligne.exercice)
   const phase = phaseDe(seance.semaine)
   const faites = series.filter(s => s.exercice === e.id)
@@ -199,7 +217,12 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
   const [valeur, setValeur] = useState<number | null>(null)
   const [reserve, setReserve] = useState<number | null>(null)
   const [bande, setBande] = useState<Elastique | null>(null)
-  const [repos, setRepos] = useState<number | null>(null)
+  const [repos, setReposLocal] = useState<number | null>(() => (seance.reposExercice === e.id && (seance.reposFin ?? 0) > Date.now() ? seance.reposFin! : null))
+  const setRepos = (fin: number | null) => {
+    setReposLocal(fin)
+    void db.seances.update(seance.id!, { reposFin: fin ?? undefined, reposExercice: e.id })
+  }
+  const precedente = useLiveQuery(async () => (await db.series.where('exercice').equals(e.id).sortBy('id')).filter(s => s.seanceId !== seance.id).at(-1) ?? null, [e.id])
   const reste = useRebours(repos)
   const [effort, setEffort] = useState<number | null>(null)
   const chrono = useRebours(effort)
@@ -256,15 +279,18 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
   const reglageOuvert = reglage ?? (!derniere || tropLong || bandeAbsente)
   const garde = e.mesure === 'reps' ? `Garde ${phase.reserve} répétitions en réserve.` : "Arrête avant que la position se déforme."
 
+  const sansCouleur = elastique ? mesBandes.filter(x => !profil.couleurs[x.id]) : []
+  const suite = apres ? exo(apres) : undefined
+
   if (mal) return (
     <section className="panneau">
       <h1>Où as-tu mal ?</h1>
       <div className="securite">
-        <h3>Poitrine, malaise, essoufflement anormal</h3>
+        <h2>Poitrine, malaise, essoufflement anormal</h2>
         <p>Arrête tout. Si cela dure, appelle le 15 ou le 112.</p>
         <button className="douleur" onClick={arreter}>Arrêter la séance</button>
       </div>
-      <h3>Muscle, articulation, dos</h3>
+      <h2>Muscle, articulation, dos</h2>
       <p>{variante ? `L'exercice est remplacé par « ${exo(variante).nom} »` : "L'exercice est retiré"} pendant 2 semaines. Tu pourras annuler.</p>
       <button className="principal" onClick={() => { setMal(false); void douleur() }}>Arrêter cet exercice</button>
       <button className="lien" onClick={() => setMal(false)}>Fausse alerte, je continue</button>
@@ -276,6 +302,7 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
       <h1>{e.nom}</h1>
       <p className="objectif">{ligne.series} × {ligne.objectif}{unite || ' répétitions'}{e.unilateral ? ' par côté' : ''}{e.materiel.includes('kettlebell') ? ` · ${kg} kg` : ''}</p>
       <p className="note"><Texte>{ligne.raison}</Texte></p>
+      {precedente && <p className="note">Dernière fois : {precedente.valeur}{unite || ' répétitions'}, réserve {precedente.reserve === 4 ? '4+' : precedente.reserve}{precedente.elastique ? `, ${enTexte(precedente.elastique)}` : ''}.</p>}
 
       {preparation ? (
         <>
@@ -283,10 +310,13 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
           <p><Texte>{e.depart}</Texte></p>
           {e.securite && (
             <section className="securite">
-              <h3>Vérifie l'élastique</h3>
+              <h2>Vérifie l'élastique</h2>
               <ul>{e.securite.map(x => <li key={x}>{x}</li>)}</ul>
             </section>
           )}
+          {sansCouleur.slice(0, 1).map(x => (
+            <ChoixCouleur key={x.id} label={`De quelle couleur est ta boucle « ${x.nom} » (${x.kg}) ?`} changer={c => void db.profil.update(1, { couleurs: { ...profil.couleurs, [x.id]: c } })} />
+          ))}
           <button className="principal" onClick={() => { armerSon(); setPret(true); window.scrollTo(0, 0) }}>C'est parti</button>
         </>
       ) : (
@@ -302,7 +332,10 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
               <button className="lien" aria-pressed={son.coupe} onClick={son.basculer}>{son.coupe ? 'Réactiver le bip' : 'Désactiver le bip'}</button>
             </section>
           ) : fini ? (
-            <section className="repos"><strong>Terminé</strong></section>
+            <section className="repos">
+              <strong>Terminé</strong>
+              {suite && <p>Ensuite : {suite.nom}{suite.materiel.some(m => materielNom[m]) ? `. Prépare : ${suite.materiel.map(m => materielNom[m]).filter(Boolean).join(', ')}` : ''}.</p>}
+            </section>
           ) : (
             <section className={repos !== null ? 'saisie reprends' : 'saisie'}>
               {repos !== null && <p className="signal" role="status">Repos fini, reprends</p>}
@@ -314,12 +347,12 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
               {elastique && (
                 <>
                   <button className="resume" aria-expanded={reglageOuvert} onClick={() => setReglage(!reglageOuvert)}>
-                    <span>{enTexte(b)}</span><span>{reglageOuvert ? 'Fermer' : 'Changer'}</span>
+                    <span><Pastille nom={profil.couleurs[b.id]} />{enTexte(b)}</span><span>{reglageOuvert ? 'Fermer' : 'Changer'}</span>
                   </button>
                   {reglageOuvert && (
                     <>
                       <div className="choix">
-                        {mesBandes.map(x => <button key={x.id} aria-pressed={b.id === x.id} onClick={() => setBande({ ...b, id: x.id })}>{x.nom}<small>{profil.couleurs[x.id] || x.kg}</small></button>)}
+                        {mesBandes.map(x => <button key={x.id} aria-pressed={b.id === x.id} onClick={() => setBande({ ...b, id: x.id })}><Pastille nom={profil.couleurs[x.id]} />{x.nom}<small>{profil.couleurs[x.id] || x.kg}</small></button>)}
                       </div>
                       <div className="choix">
                         {([1, 2] as const).map(n => <button key={n} aria-pressed={b.brins === n} onClick={() => setBande({ ...b, brins: n, longueurCm: Math.min(b.longueurCm, longueurMaxCm(n, profil.etirementMaxCm)) })}>{n === 1 ? 'Simple' : 'Doublé'}</button>)}
@@ -332,7 +365,7 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, suivant, a
                   {tropLong && <p className="securite">Trop étiré : reste sous {max} cm.</p>}
                 </>
               )}
-              <Reserve valeur={reserve} changer={setReserve} />
+              <Reserve mesure={e.mesure} valeur={reserve} changer={setReserve} />
               <button className="principal" disabled={reserve === null || tropLong || bandeAbsente} onClick={noter}>{reserve === null ? 'Choisis ta réserve' : 'Valider la série'}</button>
             </section>
           )}

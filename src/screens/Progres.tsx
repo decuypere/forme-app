@@ -1,7 +1,7 @@
 import { db } from '../lib/db'
 import { exo, jourISO } from '../lib/programme'
 import { criteresSwing, kettlebellUtile, type Donnees } from '../lib/progression'
-import Suivi from './Suivi'
+import Suivi, { Section } from './Suivi'
 import type { Cardio } from '../lib/types'
 import regles from '../data/regles.json'
 
@@ -13,8 +13,8 @@ export default function Progres({ donnees, cardio }: { donnees: Donnees; cardio:
     <main>
       <h1>Progrès</h1>
       <Suivi donnees={donnees} cardio={cardio} />
-      <h2>Swing : {swing.debloque ? 'débloqué' : 'verrouillé'}</h2>
-      <ul className="critere">{swing.criteres.map(x => <li key={x.texte}>{x.ok ? '✅' : '⬜'} {x.texte}</li>)}</ul>
+      <Section titre="Swing" etat={swing.debloque ? 'débloqué' : `${swing.criteres.filter(x => x.ok).length} critères sur ${swing.criteres.length}`}>
+      <ul className="critere">{swing.criteres.map(x => <li key={x.texte} className={x.ok ? 'ok' : ''}>{x.texte}<b>{x.ok ? 'validé' : 'à faire'}</b></li>)}</ul>
       <p className="note">Il apparaît dans les séances à partir de la semaine 11, une fois tout validé.</p>
       <fieldset>
         <legend>Filme-toi au soulevé de terre, de côté. Coche la case seulement si tout est vrai :</legend>
@@ -24,11 +24,13 @@ export default function Progres({ donnees, cardio }: { donnees: Donnees; cardio:
           J'ai vérifié ma vidéo
         </label>
       </fieldset>
-      <h2>Kettlebell plus lourde</h2>
+      </Section>
+      <Section titre="Kettlebell plus lourde" etat={lourde.length ? 'utile' : 'pas encore'}>
       {lourde.length ? (
         <ul>{lourde.map(x => <li key={x.exercice}><b>{exo(x.exercice).nom} :</b> une {x.vers} kg devient utile, tu domines la {x.kg} kg.</li>)}</ul>
       ) : <p>Pas encore utile.</p>}
       <p className="note">Critère : sur un même exercice, {c.seances} séances de suite en haut de la fourchette avec {c.reserveMin} en réserve ou plus, malgré la pause et la descente lente, sans douleur.</p>
+      </Section>
     </main>
   )
 }

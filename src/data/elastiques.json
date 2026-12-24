@@ -1,4 +1,5 @@
 {
+ "couleurs": {"Noir":"#222222","Rouge":"#d2362a","Bleu":"#2a6fd6","Vert":"#2f9e55","Jaune":"#e8c21a","Violet":"#7b4bc4","Orange":"#e8761a","Gris":"#8c8c8c"},
  "tourCompletCm": 220,
  "facteurEtirementMax": 2,
  "note": "Limite prudente choisie par le coach (2 fois la longueur au repos), faute de limite fabricant.",

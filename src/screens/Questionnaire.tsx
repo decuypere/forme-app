@@ -9,13 +9,30 @@ const questions = [
   ['blessure', 'As-tu une blessure récente ?'],
 ]
 
+const aInstaller = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
+  && !window.matchMedia('(display-mode: standalone)').matches && !(navigator as { standalone?: boolean }).standalone
+
 export default function Questionnaire() {
+  const [installer, setInstaller] = useState(aInstaller)
   const [age, setAge] = useState('')
   const [rep, setRep] = useState<Record<string, boolean>>({})
   const [avis, setAvis] = useState(false)
   const alertes = questions.filter(([k]) => rep[k]).map(([k]) => k)
   const complet = Number(age) >= 18 && Number(age) < 100 && questions.every(([k]) => k in rep)
   const feuVert = alertes.length === 0 || avis
+
+  if (installer) return (
+    <main>
+      <h1>Installe d'abord l'appli</h1>
+      <ol>
+        <li>Touche <b>Partager</b>, en bas de Safari.</li>
+        <li>Choisis <b>Sur l'écran d'accueil</b>.</li>
+        <li>Ouvre <b>Forme</b> depuis son icône.</li>
+      </ol>
+      <p>Sur iPhone, Safari et l'appli installée gardent des données séparées. En installant maintenant, tu ne perds rien.</p>
+      <button className="secondaire" onClick={() => setInstaller(false)}>Continuer dans Safari quand même</button>
+    </main>
+  )
 
   return (
     <main>
@@ -34,14 +51,14 @@ export default function Questionnaire() {
       ))}
       {complet && alertes.length > 0 && (
         <section className="securite">
-          <h3>Vois un médecin avant de commencer</h3>
+          <h2>Vois un médecin avant de commencer</h2>
           <p>Au moins une de tes réponses demande un avis médical. Douleur à la poitrine qui dure : appelle le 15 ou le 112.</p>
           <label className="case"><input type="checkbox" checked={avis} onChange={e => setAvis(e.target.checked)} /> Un médecin m'a donné son accord</label>
         </section>
       )}
       <button className="principal" disabled={!complet || !feuVert}
         onClick={() => db.profil.put({ id: 1, age: Number(age), alertes, feuVert, debut: lundiDeDepart(new Date()), videos: {}, couleurs: {} })}>
-        Continuer
+        {complet && feuVert ? 'Continuer' : 'Réponds à tout pour continuer'}
       </button>
     </main>
   )
