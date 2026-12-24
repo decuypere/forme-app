@@ -1,12 +1,14 @@
 import { db } from '../lib/db'
-import { contenuSeance, exo, phaseDe, programme, prochaineSeance, semaineCourante, jourISO } from '../lib/programme'
-import type { Profil, Seance } from '../lib/types'
+import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO } from '../lib/programme'
+import { planSeance, sansSeance, semaineProgramme, type Donnees } from '../lib/progression'
+import type { Seance } from '../lib/types'
 
 const noms = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
-export default function Accueil({ profil, seances, ouvrir }: { profil: Profil; seances: Seance[]; ouvrir: (id: number) => void }) {
+export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir: (id: number) => void }) {
+  const seances: Seance[] = donnees.seances
   const d = new Date()
-  const semaine = semaineCourante(profil.debut, d)
+  const { semaine, raison: reprise } = semaineProgramme(donnees, jourISO(d))
   const enCours = seances.find(s => s.statut === 'en-cours')
   const nom = enCours?.nom ?? prochaineSeance(seances)
   const sem = enCours?.semaine ?? semaine
@@ -18,6 +20,11 @@ export default function Accueil({ profil, seances, ouvrir }: { profil: Profil; s
     : faiteAujourdhui ? `Séance faite aujourd'hui, récupère jusqu'à ${noms[prochainJour]}.`
     : jourPrevu ? "C'est un de tes jours d'entraînement."
     : `Aujourd'hui est un jour de repos, la prochaine séance prévue est ${noms[prochainJour]}.`
+
+  const avant = sansSeance(donnees, enCours?.id)
+  const plan = planSeance(sem, nom, avant, enCours?.date ?? jourISO(d))
+  // sans variante plus facile, l'exercice est retiré : on le dit
+  const retires = contenuSeance(sem, nom).filter(l => !plan.some(p => p.origine === l.exercice) && l.exercice !== 'swing')
 
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({
@@ -31,12 +38,16 @@ export default function Accueil({ profil, seances, ouvrir }: { profil: Profil; s
       <p className="surtitre">Semaine {sem} sur 26 · {phase.nom}</p>
       <h1>Séance {nom}</h1>
       <p className="raison">{raison}</p>
-      {programme.semainesAllegees.includes(sem) && <p className="raison">Semaine allégée : une série de moins pour récupérer.</p>}
+      {!enCours && reprise && <p className="raison">{reprise}</p>}
       <ul className="liste">
-        {contenuSeance(sem, nom).map((l, i) => (
-          <li key={i}><span>{exo(l.exercice).nom}</span><span>{l.series} × {l.cible.join(' à ')}{l.mesure === 'secondes' ? ' s' : ''}</span></li>
+        {plan.map((l, i) => (
+          <li key={i}>
+            <span>{exo(l.exercice).nom}<small className="pourquoi">{l.raison}</small></span>
+            <span>{l.series} × {l.objectif}{l.mesure === 'secondes' ? ' s' : ''}</span>
+          </li>
         ))}
       </ul>
+      {retires.length > 0 && <p className="raison">Retiré 2 semaines à cause d'une douleur : {retires.map(l => exo(l.exercice).nom).join(', ')}. Si elle persiste, consulte un médecin.</p>}
       <p className="note">Environ 45 min, échauffement et retour au calme compris.</p>
       <div className="bas"><button className="principal" onClick={commencer}>{enCours ? 'Reprendre' : 'Commencer'}</button></div>
     </main>

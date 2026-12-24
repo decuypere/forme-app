@@ -1,0 +1,35 @@
+{
+ "reserveMin": 2,
+ "seancesEnHautAvantPalier": 2,
+ "seancesDuresAvantReduction": 2,
+ "pasReps": 1,
+ "pasSecondes": 5,
+ "seriesMax": 4,
+ "douleurJours": 14,
+ "reprise": [
+  { "auDelaJours": 21, "semainesEnArriere": 3, "paliersRetires": 2 },
+  { "auDelaJours": 10, "semainesEnArriere": 1, "paliersRetires": 1 }
+ ],
+ "leviers": {
+  "kettlebell": ["charge", "pause", "lent", "serie", "variante"],
+  "elastique": ["bande", "pause", "lent", "serie"],
+  "poids-du-corps": ["pause", "lent", "serie", "variante"]
+ },
+ "consignes": {
+  "pause": "Ajoute une pause de 3 secondes au point le plus dur.",
+  "lent": "Descends en 5 secondes."
+ },
+ "plusDifficile": {
+  "squat-pdc": "squat-goblet", "charniere-mur": "souleve-kb", "souleve-kb": "souleve-decale",
+  "fente-statique": "fente-arriere", "pompes-mur": "pompes-genoux", "pompes-genoux": "pompes",
+  "planche-genoux": "planche"
+ },
+ "kettlebellLourde": { "seances": 3, "reserveMin": 4, "paliersRequis": ["pause", "lent"], "jugerSur": { "souleve-kb": "souleve-decale" } },
+ "swing": {
+  "apresSemaine": 5,
+  "souleve": { "exercice": "souleve-kb", "series": 3, "reps": 12, "reserve": 3, "seances": 2 },
+  "planche": { "exercice": "planche", "secondes": 30 },
+  "joursSansDouleur": 14,
+  "autoEvaluation": ["Dos plat du début à la fin", "Fesses qui reculent, tibias presque verticaux", "Hanches plus hautes que les genoux au départ", "Debout bien droit en haut, sans me cambrer", "Aucune douleur au dos depuis 2 semaines"]
+ }
+}

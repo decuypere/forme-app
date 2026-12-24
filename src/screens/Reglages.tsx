@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { exporter, importer } from '../lib/db'
+import { db, exporter, importer } from '../lib/db'
 import { jourISO, longueurMaxCm } from '../lib/programme'
 import elastiques from '../data/elastiques.json'
 
-export default function Reglages() {
+export default function Reglages({ kettlebells }: { kettlebells: number[] }) {
   const [message, setMessage] = useState('')
 
   async function sauver() {
@@ -38,6 +38,14 @@ export default function Reglages() {
       <h2>Élastiques (boucles de {elastiques.tourCompletCm} cm de tour)</h2>
       <ul>{elastiques.bandes.map(b => <li key={b.id}>{b.nom} : {b.livres} ({b.kg})</li>)}</ul>
       <p>Étirement maximal : {longueurMaxCm(1)} cm en simple, {longueurMaxCm(2)} cm en doublé. {elastiques.note}</p>
+      <h2>Kettlebells que tu possèdes</h2>
+      <div className="choix">
+        {[8, 12, 16].map(n => (
+          <button key={n} aria-pressed={kettlebells.includes(n)} disabled={n === 8}
+            onClick={() => void db.profil.update(1, { kettlebells: kettlebells.includes(n) ? kettlebells.filter(x => x !== n) : [...kettlebells, n].sort((a, b) => a - b) })}>{n} kg</button>
+        ))}
+      </div>
+      <p className="note">L'application fonctionne avec la seule 8 kg.</p>
       <h2>Jours d'entraînement</h2>
       <p>Lundi, mercredi, vendredi.</p>
     </main>

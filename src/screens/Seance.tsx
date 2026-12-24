@@ -1,36 +1,43 @@
 import { useState } from 'react'
 import { useLiveQuery } from '../ui/useLive'
 import { db } from '../lib/db'
-import { contenuSeance, exo, longueurMaxCm, phaseDe, programme, variantePlusFacile, jourISO, type LignePrevue } from '../lib/programme'
+import { exo, longueurMaxCm, phaseDe, programme, variantePlusFacile, jourISO } from '../lib/programme'
+import { planSeance, recommander, sansSeance, type Donnees, type Recommandation } from '../lib/progression'
 import elastiques from '../data/elastiques.json'
 import Fiche from '../ui/Fiche'
 import Texte from '../ui/Texte'
 import { mmss, useEcranAllume, useRebours } from '../ui/outils'
-import type { Elastique, Etape, Seance as TSeance, Serie } from '../lib/types'
+import type { Elastique, Etape, Profil, Seance as TSeance, Serie } from '../lib/types'
 
-type Pas = { genre: 'echauffement' | 'calme'; titre: string; liste: Etape[] } | { genre: 'exercice'; ligne: LignePrevue; origine: string }
+type Pas = { genre: 'echauffement' | 'calme'; titre: string; liste: Etape[] } | { genre: 'exercice'; ligne: Recommandation; origine: string }
 
-export function pasDeSeance(s: TSeance): Pas[] {
-  const lignes = contenuSeance(s.semaine, s.nom)
+export function pasDeSeance(s: TSeance, d: Donnees): Pas[] {
+  // les recommandations sont figées sur l'historique d'avant cette séance
+  const avant = sansSeance(d, s.id)
+  const lignes = planSeance(s.semaine, s.nom, avant, s.date)
   return [
     { genre: 'echauffement', titre: 'Échauffement', liste: programme.echauffement },
-    ...lignes.map((l): Pas => {
-      const id = s.remplacements[l.exercice] ?? l.exercice
-      const e = exo(id)
-      const cible = e.mesure === l.mesure ? l.cible : e.mesure === 'reps' ? [8, 10] : [20, 30]
-      return { genre: 'exercice', origine: l.exercice, ligne: { ...l, exercice: id, cible, mesure: e.mesure } }
+    ...lignes.filter(l => !s.ignores.includes(l.origine)).map((l): Pas => {
+      const remplace = s.remplacements[l.origine]
+      if (!remplace) return { genre: 'exercice', origine: l.origine, ligne: l }
+      const r = recommander({ exercice: remplace, series: l.series, cible: l.cible, mesure: l.mesure }, s.semaine, avant, s.date)
+      const e = exo(remplace)
+      const [min, max] = r ? [r.min, r.max] : e.mesure === 'reps' ? [8, 10] : [20, 30]
+      return { genre: 'exercice', origine: l.origine, ligne: { ...(r ?? l), exercice: remplace, origine: l.origine, mesure: e.mesure, min, max, cible: [min, max], objectif: min, consignes: [], raison: 'Variante plus facile, proposée à cause de la douleur signalée.' } }
     }),
     { genre: 'calme', titre: 'Retour au calme', liste: programme.retourAuCalme },
   ]
 }
 
-export default function Seance({ id, quitter }: { id: number; quitter: () => void }) {
+export default function Seance({ id, profil, quitter }: { id: number; profil: Profil; quitter: () => void }) {
   const allume = useEcranAllume()
-  const seance = useLiveQuery(() => db.seances.get(id), [id])
-  const series = useLiveQuery(() => db.series.where('seanceId').equals(id).toArray(), [id])
-  if (!seance || !series) return null
+  const seances = useLiveQuery(() => db.seances.toArray(), [])
+  const toutes = useLiveQuery(() => db.series.toArray(), [])
+  const seance = seances?.find(s => s.id === id)
+  if (!seance || !toutes) return null
+  const series = toutes.filter(s => s.seanceId === id)
 
-  const pas = pasDeSeance(seance)
+  const pas = pasDeSeance(seance, { seances: seances!, series: toutes, profil })
   const i = Math.min(seance.etape, pas.length - 1)
   const p = pas[i]
   const aller = (n: number) => { window.scrollTo(0, 0); void db.seances.update(id, { etape: n }) }
@@ -48,7 +55,7 @@ export default function Seance({ id, quitter }: { id: number; quitter: () => voi
       </header>
       <progress value={i + 1} max={pas.length} />
       {p.genre === 'exercice'
-        ? <PasExercice key={`${i}-${p.ligne.exercice}`} seance={seance} ligne={p.ligne} origine={p.origine} series={series} suivant={() => aller(i + 1)} />
+        ? <PasExercice key={`${i}-${p.ligne.exercice}`} seance={seance} ligne={p.ligne} origine={p.origine} profil={profil} series={series} suivant={() => aller(i + 1)} />
         : <PasListe key={p.genre} titre={p.titre} liste={p.liste} suivant={p.genre === 'echauffement' ? () => aller(i + 1) : undefined} fin={r => terminer('terminee', r)} />}
       {i > 0 && <button className="lien" onClick={() => aller(i - 1)}>Revenir à l'étape précédente</button>}
     </main>
@@ -103,8 +110,8 @@ function Compteur({ label, valeur, pas = 1, min = 0, max = 300, unite = '', chan
   )
 }
 
-function PasExercice({ seance, ligne, origine, series, suivant }:
-  { seance: TSeance; ligne: LignePrevue; origine: string; series: Serie[]; suivant: () => void }) {
+function PasExercice({ seance, ligne, origine, profil, series, suivant }:
+  { seance: TSeance; ligne: Recommandation; origine: string; profil: Profil; series: Serie[]; suivant: () => void }) {
   const e = exo(ligne.exercice)
   const phase = phaseDe(seance.semaine)
   const faites = series.filter(s => s.exercice === e.id)
@@ -125,9 +132,14 @@ function PasExercice({ seance, ligne, origine, series, suivant }:
   const [effort, setEffort] = useState<number | null>(null)
   const chrono = useRebours(effort)
 
+  const [charge, setCharge] = useState<number | null>(null)
+
   if (derniere === undefined) return null
-  const v = valeur ?? ligne.cible[0]
-  const defautBande: Elastique = derniere?.elastique ?? {
+  const v = valeur ?? ligne.objectif
+  const kg = charge ?? ligne.chargeKg ?? 8
+  const kettlebells = profil.kettlebells ?? [8]
+  // pendant la séance on garde le dernier réglage saisi, sinon la recommandation
+  const defautBande: Elastique = faites.at(-1)?.elastique ?? ligne.bande ?? derniere?.elastique ?? {
     id: elastiques.bandes[0].id, brins: e.id === 'developpe-elastique' ? 1 : 2, longueurCm: e.id === 'developpe-elastique' ? 140 : 90,
   }
   const b = bande ?? defautBande
@@ -137,7 +149,8 @@ function PasExercice({ seance, ligne, origine, series, suivant }:
   async function noter() {
     await db.series.add({
       seanceId: seance.id!, exercice: e.id, numero, cote, valeur: v, reserve: reserve!, date: jourISO(new Date()),
-      chargeKg: e.materiel.includes('kettlebell') ? 8 : undefined, elastique: elastique ? b : undefined,
+      prevu: { min: ligne.min, max: ligne.max, series: ligne.series },
+      chargeKg: e.materiel.includes('kettlebell') ? kg : undefined, elastique: elastique ? b : undefined,
     })
     setReserve(null)
     setEffort(null)
@@ -154,18 +167,18 @@ function PasExercice({ seance, ligne, origine, series, suivant }:
     else { await db.seances.update(seance.id!, { douleurs, ignores: [...seance.ignores, origine] }); suivant() }
   }
 
-  const remplace = origine !== e.id
   const unite = e.mesure === 'secondes' ? ' s' : ''
 
   return (
     <>
       <h1>{e.nom}</h1>
-      <p className="objectif">{ligne.series} × {ligne.cible.join(' à ')}{unite || ' répétitions'}{e.unilateral ? ' par côté' : ''}</p>
-      <p className="raison">
-        <Texte>{remplace ? 'Variante plus facile, proposée à cause de la douleur signalée.'
-          : `Phase ${phase.nom.toLowerCase()} : garde ${phase.reserve} répétitions en réserve.`}</Texte>
-      </p>
-      <p className="note"><Texte>{`Tempo : ${phase.tempo}.`}</Texte></p>
+      <p className="objectif">{ligne.series} × {ligne.objectif}{unite || ' répétitions'}{e.unilateral ? ' par côté' : ''}{e.materiel.includes('kettlebell') ? ` · ${kg} kg` : ''}</p>
+      <p className="note">Fourchette {ligne.min} à {ligne.max}{unite}. <Texte>{`Garde ${phase.reserve} répétitions en réserve.`}</Texte></p>
+      <p className="raison"><Texte>{ligne.raison}</Texte></p>
+      <p className="note"><Texte>{`Tempo : ${phase.tempo}. ${ligne.consignes.join(' ')}`}</Texte></p>
+      {e.materiel.includes('kettlebell') && kettlebells.length > 1 && (
+        <div className="choix">{kettlebells.map(n => <button key={n} aria-pressed={kg === n} onClick={() => setCharge(n)}>{n} kg</button>)}</div>
+      )}
 
       {repos !== null && reste > 0 ? (
         <section className="repos" role="timer">

@@ -28,6 +28,8 @@ fieldset { border:0; padding:0; margin:1rem 0; } legend { font-weight:600; margi
 .liste li { display:flex; justify-content:space-between; gap:.75rem; padding:.6rem 0; border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }
 .liste li > span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .liste li button { width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:.5rem; }
+.pourquoi { display:block; text-align:left !important; font-size:.8rem; line-height:1.35; }
+.critere { list-style:none; padding:0; } .critere li { padding:.3rem 0; }
 .liste small { color:var(--doux); font-weight:400; text-align:right; }
 .etapes { list-style:none; padding:0; } .etapes li { display:flex; gap:.75rem; align-items:center; justify-content:space-between; padding:.5rem 0; } .etapes button { min-width:4.5rem; font-variant-numeric:tabular-nums; }
 header { display:flex; justify-content:space-between; align-items:center; gap:.5rem; color:var(--doux); font-size:.85rem; }
@@ -55,6 +57,6 @@ svg .kb circle { fill:#f2b63c; stroke:#7a5608; stroke-width:.8; } svg .kb path {
 svg .fleche line { stroke:#c2410c; stroke-width:1.2; stroke-dasharray:3 2; } svg .fleche path { fill:#c2410c; }
 .terme { min-height:0; display:inline; padding:0; border:0; border-radius:0; background:none; font-weight:inherit; text-decoration:underline dotted; text-underline-offset:.2em; }
 .definition { display:block; background:color-mix(in srgb, var(--ambre) 22%, transparent); border-radius:.5rem; padding:.4rem .6rem; margin:.3rem 0; font-size:.9rem; font-weight:400; }
-nav { position:fixed; inset:auto 0 0 0; display:flex; gap:.5rem; padding:.5rem .75rem calc(env(safe-area-inset-bottom) + .5rem); background:var(--fond); }
-nav button { flex:1; } nav button[aria-current] { border-color:var(--vert); color:var(--vert); }
+nav { position:fixed; inset:auto 0 0 0; display:flex; gap:.35rem; padding:.5rem .5rem calc(env(safe-area-inset-bottom) + .5rem); background:var(--fond); }
+nav button { flex:1 1 0; min-width:0; padding:.4rem .2rem; font-size:.9rem; } nav button[aria-current] { border-color:var(--vert); color:var(--vert); }
 .bas { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 4.25rem); }

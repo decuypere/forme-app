@@ -22,11 +22,13 @@ export interface Etape { nom: string; secondes: number; consigne: string }
 export interface Profil {
   id: 1; age: number; alertes: string[]; feuVert: boolean; debut: string
   videos: Record<string, string>; couleurs: Record<string, string>
+  kettlebells?: number[]; swingAtteste?: boolean
 }
 export interface Elastique { id: string; brins: 1 | 2; longueurCm: number }
 export interface Serie {
   id?: number; seanceId: number; exercice: string; numero: number; cote?: 'G' | 'D'
   valeur: number; reserve: number; chargeKg?: number; elastique?: Elastique; date: string
+  prevu?: { min: number; max: number; series: number }
 }
 export interface Douleur { exercice: string; date: string }
 export interface Seance {

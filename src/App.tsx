@@ -5,25 +5,28 @@ import Accueil from './screens/Accueil'
 import Seance from './screens/Seance'
 import Bibliotheque from './screens/Bibliotheque'
 import Reglages from './screens/Reglages'
+import Progres from './screens/Progres'
 import Questionnaire from './screens/Questionnaire'
 
-const onglets = [['accueil', 'Accueil'], ['exercices', 'Exercices'], ['reglages', 'Réglages']] as const
+const onglets = [['accueil', 'Accueil'], ['progres', 'Progrès'], ['exercices', 'Exercices'], ['reglages', 'Réglages']] as const
 
 export default function App() {
   const [onglet, setOnglet] = useState<(typeof onglets)[number][0]>('accueil')
   const [seanceId, setSeanceId] = useState<number | null>(null)
   const profil = useLiveQuery(async () => (await db.profil.get(1)) ?? null, [])
   const seances = useLiveQuery(() => db.seances.toArray(), [])
+  const series = useLiveQuery(() => db.series.toArray(), [])
 
-  if (profil === undefined || !seances) return null
+  if (profil === undefined || !seances || !series) return null
   if (!profil?.feuVert) return <Questionnaire />
-  if (seanceId !== null) return <Seance id={seanceId} quitter={() => { window.scrollTo(0, 0); setSeanceId(null) }} />
+  if (seanceId !== null) return <Seance id={seanceId} profil={profil} quitter={() => { window.scrollTo(0, 0); setSeanceId(null) }} />
 
   return (
     <>
-      {onglet === 'accueil' && <Accueil profil={profil} seances={seances} ouvrir={setSeanceId} />}
+      {onglet === 'accueil' && <Accueil donnees={{ seances, series, profil }} ouvrir={setSeanceId} />}
+      {onglet === 'progres' && <Progres donnees={{ seances, series, profil }} />}
       {onglet === 'exercices' && <Bibliotheque profil={profil} />}
-      {onglet === 'reglages' && <Reglages />}
+      {onglet === 'reglages' && <Reglages kettlebells={profil.kettlebells ?? [8]} />}
       <nav>
         {onglets.map(([k, t]) => <button key={k} aria-current={onglet === k ? 'page' : undefined} onClick={() => { window.scrollTo(0, 0); setOnglet(k) }}>{t}</button>)}
       </nav>
