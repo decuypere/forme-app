@@ -9,7 +9,7 @@ export interface Exercice {
   mesure: 'reps' | 'secondes'; unilateral?: boolean; verrou?: string
   depart: string; etapes: string[]; sentir: string; erreurs: string[][]
   facile: string; difficile: string; securite?: string[]; illustrationDouteuse?: string
-  poses: { debut: Pose; fin: Pose; mur?: number; tapis?: boolean; face?: boolean }
+  poses: { debut: Pose; fin: Pose; mur?: number; tapis?: boolean; face?: boolean; sansFleche?: boolean }
 }
 export interface Ligne { exercice: string; reps?: number[]; secondes?: number[]; series?: number; siVerrouille?: string }
 export type NomSeance = 'A' | 'B' | 'C'

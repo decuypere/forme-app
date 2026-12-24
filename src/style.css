@@ -43,11 +43,16 @@ progress { width:100%; height:.4rem; accent-color:var(--ambre); }
 summary { min-height:3rem; display:flex; align-items:center; font-weight:700; cursor:pointer; }
 .illustrations { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; } .illustrations figure { margin:0; background:var(--carte); border-radius:.75rem; text-align:center; }
 .illustrations .note, .illustrations .definition { grid-column:1/-1; margin:0; }
-svg { width:100%; display:block; fill:none; stroke:var(--encre); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
-svg .tronc { stroke-width:6.5; } svg .loin { opacity:.35; } svg .tete { fill:var(--encre); stroke:none; }
-svg .sol { stroke:var(--doux); stroke-width:1; } svg .tapis { fill:var(--vert); stroke:none; opacity:.4; }
-svg .bande { stroke:var(--rouge); stroke-width:1.8; }
-svg .kb circle { fill:var(--ambre); stroke:none; } svg .kb path { stroke:var(--ambre); stroke-width:2; }
+.illustrations.large { grid-template-columns:1fr; }
+.illustrations figure { background:#fbfaf6; color:#16211d; overflow:hidden; }
+.illustrations svg { width:100%; display:block; max-height:19rem; }
+svg .peau { fill:#d9976a; } svg .haut { fill:#2f8a70; } svg .short { fill:#2c3b5a; } svg .chaussure { fill:#20272b; }
+svg .cheveux { fill:#3a2a20; } svg .oeil { fill:#20150f; }
+svg .loin .peau { fill:#e9c3a8; } svg .loin .haut { fill:#93c2b3; } svg .loin .short { fill:#939cb0; } svg .loin .chaussure { fill:#8f9598; }
+svg .sol { stroke:#7b857f; stroke-width:.8; } svg .tapis { fill:#8fbfae; } svg .mur { fill:#c9c4b8; }
+svg .bande { fill:none; stroke:#d2362a; stroke-width:1.8; stroke-linecap:round; }
+svg .kb circle { fill:#f2b63c; stroke:#7a5608; stroke-width:.8; } svg .kb path { fill:none; stroke:#b9850f; stroke-width:2.2; }
+svg .fleche line { stroke:#c2410c; stroke-width:1.2; stroke-dasharray:3 2; } svg .fleche path { fill:#c2410c; }
 .terme { min-height:0; display:inline; padding:0; border:0; border-radius:0; background:none; font-weight:inherit; text-decoration:underline dotted; text-underline-offset:.2em; }
 .definition { display:block; background:color-mix(in srgb, var(--ambre) 22%, transparent); border-radius:.5rem; padding:.4rem .6rem; margin:.3rem 0; font-size:.9rem; font-weight:400; }
 nav { position:fixed; inset:auto 0 0 0; display:flex; gap:.5rem; padding:.5rem .75rem calc(env(safe-area-inset-bottom) + .5rem); background:var(--fond); }
