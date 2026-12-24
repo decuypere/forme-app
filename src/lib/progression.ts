@@ -192,7 +192,7 @@ function evaluer(exercice: string, e: Etat, o: Occurrence, d: Donnees) {
   if (reserveOk && moins >= max) {
     e.enHaut++
     e.cible = max
-    if (e.enHaut < regles.seancesEnHautAvantPalier) { e.raison = 'Haut de la fourchette atteint : confirme-le une fois.'; return }
+    if (e.enHaut < regles.seancesEnHautAvantPalier) { e.raison = 'Tu as atteint le maximum prévu : refais-le une fois pour confirmer.'; return }
     e.enHaut = 0
     if (e.seriesMoins) { e.seriesMoins = 0; e.cible = min; e.raison = 'Tu as repris le dessus : on remet la série retirée.'; return }
     const levier = prochainLevier(exercice, e, d)
@@ -304,7 +304,7 @@ export function recommander(ligne: LignePrevue, semaine: number, d: Donnees, auj
   const objectif = Math.min(max, Math.max(min, e.cible ?? min))
   const consignes = (['pause', 'lent'] as const).filter(x => e.paliers.includes(x)).map(x => regles.consignes[x])
   if (allegee) raison = 'Semaine allégée : une série de moins pour récupérer.'
-  raison ??= e.raison ?? 'Première fois : commence en bas de la fourchette pour apprendre le geste.'
+  raison ??= e.raison ?? 'Première fois : on commence avec peu, le temps d\'apprendre le geste.'
   return {
     origine: ligne.exercice, exercice: id, series, cible: [min, max], mesure: u.mesure, min, max, objectif, raison, consignes,
     bande: u.materiel.includes('elastique') ? e.bande : undefined,

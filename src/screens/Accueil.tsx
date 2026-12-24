@@ -70,7 +70,7 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
         </section>
       )}
       <p><b>Prépare :</b> {materiel.join(', ') || 'un peu de place'}.</p>
-      {commune && <p className="note">{commune.startsWith('Première fois') ? 'Nouveaux exercices : commence en bas de la fourchette.' : `Pour la plupart : ${commune}`}</p>}
+      {commune && <p className="note">{commune.startsWith('Première fois') ? 'Nouveaux exercices : on commence avec peu, pour apprendre les gestes.' : `Pour la plupart : ${commune}`}</p>}
       <ul className="liste">
         {plan.map((l, i) => (
           <li key={i}>
