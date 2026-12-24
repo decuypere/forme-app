@@ -26,7 +26,7 @@ export default function App() {
 
   return (
     <>
-      {onglet === 'accueil' && <Accueil donnees={{ seances, series, profil }} ouvrir={setSeanceId} />}
+      {onglet === 'accueil' && <Accueil donnees={{ seances, series, profil }} cardio={cardio} ouvrir={setSeanceId} />}
       {onglet === 'progres' && <Progres donnees={{ seances, series, profil }} cardio={cardio} />}
       {onglet === 'calendrier' && <Calendrier donnees={{ seances, series, profil }} />}
       {onglet === 'exercices' && <Bibliotheque profil={profil} />}

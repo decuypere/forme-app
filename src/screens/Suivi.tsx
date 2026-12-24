@@ -14,19 +14,13 @@ const intensites: [Intensite, string, string][] = [
 ]
 const ressentis = ['Très facile', 'Facile', 'Juste bien', 'Dure', 'Trop dure']
 
-function Marche({ donnees, cardio }: { donnees: Donnees; cardio: Cardio[] }) {
+export function SaisieMarche() {
   const aujourdhui = jourISO(new Date())
   const [minutes, setMinutes] = useState(30)
   const [intensite, setIntensite] = useState<Intensite | null>(null)
   const [date, setDate] = useState(aujourdhui)
-  const objectif = objectifCardio(semaineProgramme(donnees, aujourdhui).semaine)
-  const semaines = cardioSemaines(cardio, aujourdhui)
-  const actuelle = semaines.at(-1)!
   return (
     <>
-      <h2>Marche et cardio</h2>
-      <p><b>{actuelle.moderees} / {objectif} min</b> modérées cette semaine{actuelle.tranquilles ? `, plus ${actuelle.tranquilles} min tranquilles` : ''}.</p>
-      <p className="raison">L'objectif monte de 10 min par semaine jusqu'à 150 min, le minimum conseillé par l'OMS.</p>
       <div className="compteur">
         <span>Durée</span>
         <div>
@@ -40,6 +34,21 @@ function Marche({ donnees, cardio }: { donnees: Donnees; cardio: Cardio[] }) {
       </div>
       <label>Jour<input type="date" value={date} max={aujourdhui} onChange={e => setDate(e.target.value)} /></label>
       <button className="principal" disabled={!intensite || !date} onClick={() => { void db.cardio.add({ date, minutes, intensite: intensite! }); setIntensite(null) }}>Ajouter ma marche</button>
+    </>
+  )
+}
+
+function Marche({ donnees, cardio }: { donnees: Donnees; cardio: Cardio[] }) {
+  const aujourdhui = jourISO(new Date())
+  const objectif = objectifCardio(semaineProgramme(donnees, aujourdhui).semaine)
+  const semaines = cardioSemaines(cardio, aujourdhui)
+  const actuelle = semaines.at(-1)!
+  return (
+    <>
+      <h2>Marche et cardio</h2>
+      <p><b>{actuelle.moderees} / {objectif} min</b> modérées cette semaine{actuelle.tranquilles ? `, plus ${actuelle.tranquilles} min tranquilles` : ''}.</p>
+      <p className="raison">L'objectif monte de 10 min par semaine jusqu'à 150 min, le minimum conseillé par l'OMS.</p>
+      <SaisieMarche />
       <Graphe titre="Minutes modérées par semaine" type="barres" repere={objectif}
         points={semaines.map(s => ({ etiquette: court(s.lundi), valeur: s.moderees, detail: `Semaine du ${court(s.lundi)} : ${s.moderees} min modérées` }))} />
       {cardio.length > 0 && (

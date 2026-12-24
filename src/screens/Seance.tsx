@@ -217,7 +217,7 @@ function PasExercice({ seance, ligne, origine, profil, series, suivant }:
               {[0, 1, 2, 3, 4].map(n => <button key={n} aria-pressed={reserve === n} onClick={() => setReserve(n)}>{n === 4 ? '4+' : n}</button>)}
             </div>
           </fieldset>
-          <button className="principal" disabled={reserve === null || tropLong || bandeAbsente} onClick={noter}>Valider la série</button>
+          <button className="principal" disabled={reserve === null || tropLong || bandeAbsente} onClick={noter}>{reserve === null ? 'Choisis ta réserve' : 'Valider la série'}</button>
         </section>
       )}
 

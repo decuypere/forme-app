@@ -1,11 +1,13 @@
 import { db } from '../lib/db'
 import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO, semaineAllegee } from '../lib/programme'
 import { planSeance, sansSeance, semaineProgramme, type Donnees } from '../lib/progression'
-import type { Seance } from '../lib/types'
+import type { Cardio, Seance } from '../lib/types'
+import { cardioSemaines, objectifCardio } from '../lib/suivi'
+import { SaisieMarche } from './Suivi'
 
 const noms = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
-export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir: (id: number) => void }) {
+export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees; cardio: Cardio[]; ouvrir: (id: number) => void }) {
   const seances: Seance[] = donnees.seances
   const d = new Date()
   const { semaine, allegee: legere, raison: reprise } = semaineProgramme(donnees, jourISO(d))
@@ -32,6 +34,12 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
   const aExporter = seances.filter(s => s.statut === 'terminee').length >= 3
     && (!dernierExport || Date.parse(jourISO(d)) - Date.parse(dernierExport) > 14 * 86400000)
 
+  // une raison commune à plusieurs exercices n'est écrite qu'une fois
+  const compte = new Map<string, number>()
+  for (const l of plan) compte.set(l.raison, (compte.get(l.raison) ?? 0) + 1)
+  const commune = [...compte].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1])[0]?.[0]
+  const marche = cardioSemaines(cardio, jourISO(d), 1)[0]
+
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({
       date: jourISO(d), nom, semaine: sem, allegee, statut: 'en-cours', etape: 0, remplacements: {}, ignores: [], douleurs: [],
@@ -41,16 +49,16 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
 
   return (
     <main>
-      {aExporter && <p className="raison">Pense à sauvegarder : Réglages, puis Exporter. Ta dernière sauvegarde a plus de 14 jours ou n'existe pas.</p>}
       <p className="surtitre">Semaine {sem} sur 26 · {phase.nom}</p>
       <h1>Séance {nom}</h1>
       <p className="raison">{raison}</p>
       {!enCours && reprise && <p className="raison">{reprise}</p>}
       {allegee && <p className="raison">Semaine allégée : une série de moins pour récupérer.</p>}
+      {commune && <p className="note">Sauf mention sous un exercice : {commune}</p>}
       <ul className="liste">
         {plan.map((l, i) => (
           <li key={i}>
-            <span>{exo(l.exercice).nom}<small className="pourquoi">{l.raison}</small></span>
+            <span>{exo(l.exercice).nom}{l.raison !== commune && <small className="pourquoi">{l.raison}</small>}</span>
             <span>{l.series} × {l.objectif}{l.mesure === 'secondes' ? ' s' : ''}</span>
           </li>
         ))}
@@ -58,6 +66,11 @@ export default function Accueil({ donnees, ouvrir }: { donnees: Donnees; ouvrir:
       {retires.length > 0 && <p className="raison">Retiré 2 semaines à cause d'une douleur : {retires.map(l => exo(l.exercice).nom).join(', ')}. Si elle persiste, consulte un médecin.</p>}
       <p className="note">Environ 45 min, échauffement et retour au calme compris.</p>
       <div className="bas"><button className="principal" onClick={commencer}>{enCours ? 'Reprendre' : 'Commencer'}</button></div>
+      <details className="marche">
+        <summary>+ Noter ma marche · {marche.moderees} / {objectifCardio(sem)} min cette semaine</summary>
+        <SaisieMarche />
+      </details>
+      {aExporter && <p className="raison">Pense à sauvegarder : Réglages, puis Exporter. Ta dernière sauvegarde a plus de 14 jours ou n'existe pas.</p>}
     </main>
   )
 }

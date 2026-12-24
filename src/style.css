@@ -76,3 +76,4 @@ table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-num
 .maj { position:fixed; left:.5rem; right:.5rem; bottom:calc(env(safe-area-inset-bottom) + 4.5rem); display:flex; align-items:center; justify-content:space-between; gap:.5rem; background:var(--carte); border:2px solid var(--ambre); border-radius:.75rem; padding:.5rem .75rem; z-index:2; }
 .choix.jours { flex-wrap:nowrap; gap:.25rem; } .choix.jours > button { flex:1 1 0; min-width:0; padding:.4rem 0; font-size:.9rem; }
 .bande-reglage { border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }
+.marche > summary { justify-content:center; text-align:center; border:2px solid color-mix(in srgb, var(--doux) 35%, transparent); border-radius:.75rem; background:var(--carte); padding:.4rem .9rem; margin:.25rem 0 .75rem; }
