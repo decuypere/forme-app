@@ -159,14 +159,14 @@ function Compteur({ label, valeur, pas = 1, min = 0, max = 300, unite = '', chan
 }
 
 const enTexte = (b: Elastique) => `${elastiques.bandes.find(x => x.id === b.id)?.nom} · ${b.brins === 1 ? 'simple' : 'doublé'} · ${b.longueurCm} cm`
-const reserves = [0, 1, 2, 3, 4]
+const reserves = ['à bout', 'dur', 'idéal', 'idéal', 'facile']
 
 function Reserve({ valeur, mesure, changer }: { valeur: number | null; mesure: 'reps' | 'secondes'; changer: (n: number) => void }) {
   return (
     <fieldset>
       <legend><Texte>{mesure === 'reps' ? 'Combien en réserve ?' : 'Quelle marge te restait-il ?'}</Texte></legend>
-      <div className="choix">{reserves.map(n => <button key={n} aria-pressed={valeur === n} onClick={() => changer(n)}>{n === 4 ? '4+' : n}</button>)}</div>
-      <p className="note">{mesure === 'reps' ? "0 : impossible d'en faire une de plus. 2 ou 3 : idéal. 4+ : très facile." : '0 : à bout. 2 ou 3 : un peu de marge, idéal. 4+ : très facile.'}</p>
+      <div className="choix">{reserves.map((mot, n) => <button key={n} aria-pressed={valeur === n} onClick={() => changer(n)}>{n === 4 ? '4+' : n}<small>{mot}</small></button>)}</div>
+      <p className="note">{mesure === 'reps' ? 'Le chiffre : combien tu aurais pu en faire en plus.' : 'Le chiffre : ta marge, de 0 (position perdue) à 4+ (très facile).'}</p>
     </fieldset>
   )
 }
