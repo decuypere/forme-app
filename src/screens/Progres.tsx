@@ -1,6 +1,7 @@
 import { db } from '../lib/db'
 import { exo, jourISO } from '../lib/programme'
 import { criteresSwing, kettlebellUtile, type Donnees } from '../lib/progression'
+import Force from './Force'
 import Suivi, { Section } from './Suivi'
 import type { Cardio } from '../lib/types'
 import regles from '../data/regles.json'
@@ -12,8 +13,9 @@ export default function Progres({ donnees, cardio }: { donnees: Donnees; cardio:
   return (
     <main>
       <h1>Progrès</h1>
+      <Force donnees={donnees} />
       <Suivi donnees={donnees} cardio={cardio} />
-      <Section titre="Swing" etat={swing.debloque ? 'débloqué' : `${swing.criteres.filter(x => x.ok).length} critères sur ${swing.criteres.length}`}>
+      <Section titre="Swing" etat={swing.debloque ? 'débloqué' : `${swing.criteres.filter(x => x.ok).length} sur ${swing.criteres.length} validé${swing.criteres.filter(x => x.ok).length > 1 ? 's' : ''}`}>
       <ul className="critere">{swing.criteres.map(x => <li key={x.texte} className={x.ok ? 'ok' : ''}>{x.texte}<b>{x.ok ? 'validé' : 'à faire'}</b></li>)}</ul>
       <p className="note">Il apparaît dans les séances à partir de la semaine 11, une fois tout validé.</p>
       <fieldset>

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { bilan, calendrier, joursDeLaSemaine, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
+import { avantMaintenant, bilan, calendrier, joursDeLaSemaine, cardioSemaines, historiqueExercice, lundiDe, objectifCardio, regularite } from '../src/lib/suivi'
 import { db, exporter, importer } from '../src/lib/db'
 import type { Donnees } from '../src/lib/progression'
 
@@ -64,5 +64,17 @@ describe('bilan de séance', () => {
 describe('semaine en cours', () => {
   it('distingue fait, non fait, prévu et repos', () => {
     expect(joursDeLaSemaine(d, '2027-01-07').map(j => j.etat)).toEqual(['fait', 'repos', 'manque', 'repos', 'prevu', 'repos', 'repos'])
+  })
+})
+
+describe('avant / maintenant', () => {
+  it('compare la première et la dernière fois', () => {
+    const plus: Donnees = {
+      seances: [...d.seances, { ...d.seances[0], id: 2, date: '2027-01-06' }],
+      series: [...d.series, { seanceId: 2, exercice: 'squat-goblet', numero: 1, valeur: 11, reserve: 2, chargeKg: 8, date: '2027-01-06' }],
+    }
+    const [l] = avantMaintenant(plus)
+    expect([l.avant.meilleur, l.maintenant.meilleur]).toEqual([10, 11])
+    expect(avantMaintenant(d)).toEqual([])
   })
 })

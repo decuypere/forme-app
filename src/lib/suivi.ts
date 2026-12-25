@@ -108,3 +108,12 @@ export function joursDeLaSemaine(d: Donnees, aujourdhui: string) {
     return { date, etat: etat as 'fait' | 'prevu' | 'manque' | 'repos', aujourdhui: date === aujourdhui }
   })
 }
+
+/** Première et dernière fois de chaque exercice, pour répondre à « suis-je plus fort ? ». */
+export function avantMaintenant(d: Donnees) {
+  return [...new Set(d.series.map(s => s.exercice))]
+    .map(exercice => ({ exercice, points: historiqueExercice(d, exercice) }))
+    .filter(x => x.points.length > 1)
+    .sort((a, b) => b.points.length - a.points.length)
+    .map(x => ({ exercice: x.exercice, avant: x.points[0], maintenant: x.points.at(-1)! }))
+}

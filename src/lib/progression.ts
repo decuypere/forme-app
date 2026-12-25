@@ -4,7 +4,7 @@ import elastiques from '../data/elastiques.json'
 import { contenuSeance, exo, phaseDe, programme, variantePlusFacile, jourISO, semaineAllegee, type LignePrevue } from './programme'
 import type { Elastique, NomSeance, Profil, Seance, Serie } from './types'
 
-export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste' | 'bandes' | 'jours' | 'dernierExport'> }
+export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste' | 'bandes' | 'jours' | 'dernierExport' | 'blocage'> }
 
 export interface Recommandation extends LignePrevue {
   origine: string
@@ -31,9 +31,9 @@ const palierReprise = (jours: number) => regles.reprise.find(r => jours > r.auDe
 
 const estAllegee = (s: Seance) => s.allegee ?? semaineAllegee(s.semaine)
 
-function exerciceDur(series: Serie[], min: number, prevues: number, unilateral?: boolean): boolean {
-  return series.length < prevues * (unilateral ? 2 : 1)
-    || series.filter(s => s.valeur < min).length * 2 >= series.length
+function exerciceDur(series: Serie[], min: number): boolean {
+  // des séries manquantes ne prouvent rien : un appel ou un imprévu n'est pas un échec
+  return series.filter(s => s.valeur < min).length * 2 >= series.length
     || series.filter(s => s.reserve === 0).length >= Math.min(2, series.length)
 }
 
@@ -44,7 +44,7 @@ function seanceDure(seance: Seance, d: Donnees): boolean {
   const durs = ids.filter(id => {
     const o = { seance, date: seance.date, series: series.filter(s => s.exercice === id) }
     const p = prevu(o)
-    return exerciceDur(o.series, p.min, p.series, exo(id).unilateral)
+    return exerciceDur(o.series, p.min)
   })
   return durs.length >= ids.length * regles.blocagePhase.partDExercicesDurs
 }
@@ -176,7 +176,14 @@ function evaluer(exercice: string, e: Etat, o: Occurrence, d: Donnees) {
   if (dernier.chargeKg) e.chargeKg = dernier.chargeKg
   const cible = Math.min(max, Math.max(min, e.cible ?? min))
 
-  if (o.seance.ressenti === 5 || exerciceDur(faites, min, series, u.unilateral)) {
+  const dur = o.seance.ressenti === 5 || exerciceDur(faites, min)
+  if (!dur && faites.length < series * (u.unilateral ? 2 : 1)) {
+    e.cible = cible
+    e.raison = "Exercice interrompu la dernière fois : même objectif, ce n'est pas un échec."
+    return
+  }
+
+  if (dur) {
     e.enHaut = 0
     e.dures++
     e.cible = cible

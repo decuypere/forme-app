@@ -21,6 +21,8 @@ export interface Etape { nom: string; secondes: number; consigne: string }
 
 export interface Profil {
   id: 1; age: number; alertes: string[]; feuVert: boolean; debut: string
+  // jour d'une alerte poitrine ou malaise : aucune séance sans avis médical
+  blocage?: string
   videos: Record<string, string>; couleurs: Record<string, string>
   kettlebells?: number[]; swingAtteste?: boolean
   jours?: number[]; bandes?: string[]; etirementMaxCm?: number; dernierExport?: string
@@ -41,6 +43,8 @@ export interface Seance {
   // état de reprise : l'application peut être fermée en pleine séance
   etape: number; remplacements: Record<string, string>; ignores: string[]
   douleurs: Douleur[]; ressenti?: number
+  // arrêt pour douleur à la poitrine ou malaise
+  urgence?: boolean
   // repos en cours, pour le retrouver après une fermeture de l'application
   reposFin?: number; reposExercice?: string
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { db } from '../lib/db'
+import Urgence from '../ui/Urgence'
 import { materielNom } from '../ui/texte-outils'
 import { contenuSeance, exo, phaseDe, programme, prochaineSeance, jourISO, semaineAllegee } from '../lib/programme'
 import { planSeance, sansSeance, semaineProgramme, type Donnees } from '../lib/progression'
@@ -43,6 +44,8 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
   const marche = cardioSemaines(cardio, jourISO(d), 1)[0]
   const materiel = [...new Set(plan.flatMap(l => exo(l.exercice).materiel))].map(m => materielNom[m]).filter(Boolean)
   const [carte, setCarte] = useState(() => localStorage.getItem('forme-carte') !== 'vue')
+
+  if (donnees.profil?.blocage) return <Urgence date={donnees.profil.blocage} />
 
   async function commencer() {
     const id = enCours?.id ?? await db.seances.add({

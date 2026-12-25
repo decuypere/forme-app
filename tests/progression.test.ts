@@ -66,7 +66,7 @@ describe('réduction, reprise et douleur', () => {
   })
   it('deux séances ratées au plus bas : une série de moins', () => {
     const d = vide()
-    for (const j of [0, 2]) faire(d, j, 'squat-goblet', [8], 2, { prevu: { min: 8, max: 12, series: 3 } })
+    for (const j of [0, 2]) faire(d, j, 'squat-goblet', [8, 8, 8], 0, { prevu: { min: 8, max: 12, series: 3 } })
     expect(reco(d, 'squat-goblet').series).toBe(2)
   })
   it.each([[10, 0], [11, 1], [22, 3]])('après %i jours : %i semaine(s) en arrière', (jours, recul) => {
@@ -253,5 +253,19 @@ describe.each([regulier, irregulier, enDifficulte])('simulation 26 semaines : $n
       expect(tous).not.toContain('swing')
     }
     console.log(p.nom, { semaineMax: Math.max(...journal.map(s => s.semaine)), semaines: [...new Set(journal.map(s => s.semaine))].join(','), parSemaine: journal.filter((_, i) => i % 3 === 0).map(s => s.semaine).join(' '), seances: journal.length, semaineFinale: journal.at(-1)!.semaine, swing: tous.includes('swing'), kettlebell: kettlebellUtile(d).map(x => x.exercice) })
+  })
+})
+
+describe('interruption', () => {
+  const prevu = { min: 8, max: 12, series: 3 }
+  it("deux exercices arrêtés en route ne comptent pas comme des échecs", () => {
+    const d = faire(faire(vide(), 0, 'squat-goblet', [10], 2, { prevu }), 2, 'squat-goblet', [10], 2, { prevu })
+    const r = reco(d, 'squat-goblet')
+    expect(r.raison).toMatch(/interrompu/)
+    expect(r.series).toBe(3)
+  })
+  it('un arrêt à bout de forces reste un échec', () => {
+    const r = reco(faire(vide(), 0, 'squat-goblet', [10], 0, { prevu }), 'squat-goblet')
+    expect(r.raison).toMatch(/difficile/)
   })
 })
