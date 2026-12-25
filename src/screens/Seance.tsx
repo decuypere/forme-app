@@ -10,6 +10,7 @@ import { mmss, useEcranAllume, useRebours } from '../ui/outils'
 import { armerSon, useBips } from '../ui/son'
 import { bilan } from '../lib/suivi'
 import Illustration from '../ui/Illustration'
+import LienVideo from '../ui/LienVideo'
 import ChoixCouleur, { Pastille } from '../ui/Couleur'
 import { materielNom, pluriel } from '../ui/texte-outils'
 import type { Elastique, Etape, Profil, Seance as TSeance, Serie } from '../lib/types'
@@ -380,6 +381,7 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
             </section>
           )}
           <Illustration exercice={e} />
+          <LienVideo id={e.id} perso={profil.videos[e.id]} />
           <p><Texte>{e.depart}</Texte></p>
           {sansCouleur.slice(0, 1).map(x => (
             <ChoixCouleur key={x.id} label={`De quelle couleur est ta boucle « ${x.nom} » (${x.kg}) ?`} changer={c => void db.profil.update(1, { couleurs: { ...profil.couleurs, [x.id]: c } })} />
@@ -451,7 +453,7 @@ function PasExercice({ seance, ligne, origine, profil, series, etape, apres, sui
       </div>
       <details>
         <summary>Comment faire</summary>
-        <Fiche exercice={e} />
+        <Fiche exercice={e} video={profil.videos[e.id]} />
       </details>
     </>
   )

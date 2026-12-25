@@ -147,3 +147,5 @@ main.seance { padding-bottom:1rem; }
 .seance .repos strong.fin { font-size:3rem; }
 .securite .arret { width:100%; margin-top:.5rem; min-height:3.75rem; background:var(--rouge); border-color:var(--rouge); color:var(--fond); font-size:1.15rem; }
 .barre .secondaire { margin:.25rem 0; }
+.video a { display:flex; align-items:center; justify-content:center; min-height:3rem; border-radius:.75rem; border:2px solid var(--vert); font-weight:700; }
+.video small { display:block; margin-top:.35rem; color:var(--doux); }

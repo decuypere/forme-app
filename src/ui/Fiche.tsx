@@ -1,5 +1,6 @@
 import type { Exercice } from '../lib/types'
 import Illustration from './Illustration'
+import LienVideo from './LienVideo'
 import Texte from './Texte'
 
 export default function Fiche({ exercice: e, video, onVideo }: { exercice: Exercice; video?: string; onVideo?: (url: string) => void }) {
@@ -23,9 +24,9 @@ export default function Fiche({ exercice: e, video, onVideo }: { exercice: Exerc
       <h2>Variantes</h2>
       <p><b>Plus facile :</b> <Texte>{e.facile}</Texte></p>
       <p><b>Plus difficile :</b> <Texte>{e.difficile}</Texte></p>
-      {video?.startsWith('https://') && <p><a href={video} target="_blank" rel="noreferrer">Voir ma vidéo validée</a></p>}
+      <LienVideo id={e.id} perso={video} />
       {onVideo && (
-        <label>Lien vidéo (que tu as vérifié)
+        <label>Ma vidéo (remplace celle proposée)
           <input type="url" inputMode="url" placeholder="https://" defaultValue={video ?? ''} onBlur={ev => onVideo(ev.target.value.trim())} />
         </label>
       )}

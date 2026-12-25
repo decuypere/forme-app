@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { contenuSeance, exercices, exo, joursValides, longueurMaxCm, lundiDeDepart, programme, semaineCourante, variantePlusFacile } from '../src/lib/programme'
 import { db, exporter, importer } from '../src/lib/db'
+import videos from '../src/data/videos.json'
 
 const seances = ['A', 'B', 'C'] as const
 const semaines = Array.from({ length: 26 }, (_, i) => i + 1)
@@ -71,5 +72,16 @@ describe('réglages', () => {
     expect(longueurMaxCm(1, 180)).toBe(180)
     expect(longueurMaxCm(2, 180)).toBe(90)
     expect(longueurMaxCm(1, 500)).toBe(220)
+  })
+})
+
+describe('vidéos proposées', () => {
+  it('chaque lien vise un exercice existant, en https sur YouTube, avec un titre', () => {
+    const connus = new Set(exercices.map(e => e.id))
+    for (const [id, v] of Object.entries(videos)) {
+      expect(connus.has(id), id).toBe(true)
+      expect(v.url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/)
+      expect(v.titre.length).toBeGreaterThan(3)
+    }
   })
 })
