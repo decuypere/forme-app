@@ -78,3 +78,18 @@ describe('avant / maintenant', () => {
     expect(avantMaintenant(d)).toEqual([])
   })
 })
+
+describe('date de début', () => {
+  const profil = { debut: '2027-01-04' }
+  const essai = { id: 1, date: '2026-12-21', nom: 'A' as const, semaine: 1, statut: 'terminee' as const, etape: 0, remplacements: {}, ignores: [], douleurs: [] }
+  const d = { seances: [essai], series: [{ seanceId: 1, exercice: 'squat-pdc' }] as never, profil }
+  it('pose la semaine 1 sur la date choisie et ignore les essais', () => {
+    const c = calendrier(d, '2026-12-28')
+    expect(c[0]).toMatchObject({ courante: true, lundi: '2027-01-04', seances: 0 })
+    expect(c[1].lundi).toBe('2027-01-11')
+    expect(joursDeLaSemaine(d, '2026-12-28').map(j => j.etat)).not.toContain('prevu')
+  })
+  it('reste en semaine 1 la semaine du début', () => {
+    expect(calendrier(d, '2027-01-04').find(s => s.courante)!.semaine).toBe(1)
+  })
+})

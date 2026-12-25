@@ -54,9 +54,12 @@ export interface SemaineCalendrier { semaine: number; phase: number; allegee: bo
 export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] {
   const actuelle = semaineProgramme(d, aujourdhui)
   const faites = new Set(d.series.map(s => s.seanceId))
+  const debut = d.profil?.debut ?? ''
+  // avant la date de début, la semaine 1 est posée sur cette date
+  const base = debut > aujourdhui ? lundiDe(debut) : lundiDe(aujourdhui)
   return Array.from({ length: 26 }, (_, i) => {
     const semaine = i + 1
-    const seances = d.seances.filter(s => faites.has(s.id!) && s.semaine === semaine).sort((a, b) => ecart(b.date, a.date))
+    const seances = d.seances.filter(s => faites.has(s.id!) && s.semaine === semaine && s.date >= debut).sort((a, b) => ecart(b.date, a.date))
     const courante = semaine === actuelle.semaine
     return {
       semaine,
@@ -66,7 +69,7 @@ export function calendrier(d: Donnees, aujourdhui: string): SemaineCalendrier[] 
       seances: seances.length,
       premier: seances.map(s => s.date).sort()[0],
       dernier: seances.map(s => s.date).sort().at(-1),
-      lundi: semaine >= actuelle.semaine ? ajouterJours(lundiDe(aujourdhui), (semaine - actuelle.semaine) * 7) : seances.length ? lundiDe(seances.at(-1)!.date) : undefined,
+      lundi: semaine >= actuelle.semaine ? ajouterJours(base, (semaine - actuelle.semaine) * 7) : seances.length ? lundiDe(seances.at(-1)!.date) : undefined,
     }
   })
 }
@@ -104,7 +107,7 @@ export function joursDeLaSemaine(d: Donnees, aujourdhui: string) {
   const faits = new Set(d.seances.filter(s => avec.has(s.id!)).map(s => s.date))
   return Array.from({ length: 7 }, (_, i) => {
     const date = ajouterJours(lundiDe(aujourdhui), i)
-    const etat = faits.has(date) ? 'fait' : prevus.includes((i + 1) % 7) ? (date >= aujourdhui ? 'prevu' : premier && date >= premier ? 'manque' : 'repos') : 'repos'
+    const etat = faits.has(date) ? 'fait' : date < (d.profil?.debut ?? '') ? 'repos' : prevus.includes((i + 1) % 7) ? (date >= aujourdhui ? 'prevu' : premier && date >= premier ? 'manque' : 'repos') : 'repos'
     return { date, etat: etat as 'fait' | 'prevu' | 'manque' | 'repos', aujourdhui: date === aujourdhui }
   })
 }

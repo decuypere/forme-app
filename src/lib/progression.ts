@@ -4,7 +4,7 @@ import elastiques from '../data/elastiques.json'
 import { contenuSeance, exo, phaseDe, programme, variantePlusFacile, jourISO, semaineAllegee, type LignePrevue } from './programme'
 import type { Elastique, NomSeance, Profil, Seance, Serie } from './types'
 
-export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste' | 'bandes' | 'jours' | 'dernierExport' | 'blocage'> }
+export interface Donnees { seances: Seance[]; series: Serie[]; profil?: Pick<Profil, 'kettlebells' | 'swingAtteste' | 'bandes' | 'jours' | 'dernierExport' | 'blocage'> & { debut?: string } }
 
 export interface Recommandation extends LignePrevue {
   origine: string
@@ -83,7 +83,8 @@ function allegementDu(faites: Seance[], aujourdhui: string): boolean {
 /** Semaine du programme : elle avance avec le calendrier, recule après un arrêt, se répète si la phase est trop dure. */
 export function semaineProgramme(d: Donnees, aujourdhui: string): { semaine: number; allegee: boolean; raison?: string } {
   const avecSeries = new Set(d.series.map(s => s.seanceId))
-  const faites = d.seances.filter(s => avecSeries.has(s.id!)).sort((a, b) => a.date.localeCompare(b.date) || a.id! - b.id!)
+  // les essais faits avant la date de début ne font pas avancer le programme
+  const faites = d.seances.filter(s => avecSeries.has(s.id!) && s.date >= (d.profil?.debut ?? '')).sort((a, b) => a.date.localeCompare(b.date) || a.id! - b.id!)
   const derniere = faites.at(-1)
   if (!derniere) return { semaine: 1, allegee: false }
   const resultat = (semaine: number, raison?: string) =>

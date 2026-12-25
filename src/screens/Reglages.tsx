@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db, exporter, importer } from '../lib/db'
-import { jourISO, joursValides, longueurMaxCm, programme } from '../lib/programme'
+import { jourISO, joursValides, longueurMaxCm, lundiDeDepart, programme } from '../lib/programme'
 import ChoixCouleur from '../ui/Couleur'
 import elastiques from '../data/elastiques.json'
 import type { Profil } from '../lib/types'
@@ -59,6 +59,12 @@ export default function Reglages({ profil }: { profil: Profil }) {
       <button className="secondaire" onClick={sauver}>Exporter</button>
       <label>Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={e => { void charger(e.target.files?.[0]); e.target.value = '' }} /></label>
       {message && <p role="status">{message}</p>}
+
+      <h2>Début du programme</h2>
+      <label>Semaine 1 à partir du
+        <input type="date" value={profil.debut} onChange={e => { if (e.target.value) maj({ debut: lundiDeDepart(new Date(`${e.target.value}T12:00:00`)) }) }} />
+      </label>
+      <p className="note">Le programme commence toujours un lundi. Les séances faites avant cette date restent dans ton historique, sans faire avancer les semaines.</p>
 
       <h2>Jours d'entraînement</h2>
       <div className="choix jours">{semaine.map(([j, t]) => <button key={j} aria-pressed={jours.includes(j)} onClick={() => basculerJour(j)}>{t}</button>)}</div>

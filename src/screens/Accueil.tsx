@@ -9,13 +9,16 @@ import { cardioSemaines, objectifCardio } from '../lib/suivi'
 import { SaisieMarche } from './Suivi'
 
 const noms = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+const enJour = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees; cardio: Cardio[]; ouvrir: (id: number) => void }) {
   const seances: Seance[] = donnees.seances
   const d = new Date()
   const { semaine, allegee: legere, raison: reprise } = semaineProgramme(donnees, jourISO(d))
   const enCours = seances.find(s => s.statut === 'en-cours')
-  const nom = enCours?.nom ?? prochaineSeance(seances)
+  const debut = donnees.profil?.debut ?? ''
+  const aVenir = debut > jourISO(d)
+  const nom = enCours?.nom ?? prochaineSeance(seances.filter(s => s.date >= debut))
   const sem = enCours?.semaine ?? semaine
   const phase = phaseDe(sem)
   const allegee = enCours ? enCours.allegee ?? semaineAllegee(sem) : legere
@@ -24,6 +27,7 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
   const jourPrevu = jours.includes(d.getDay())
   const prochainJour = [1, 2, 3, 4, 5, 6, 7].map(i => (d.getDay() + i) % 7).find(j => jours.includes(j))!
   const raison = enCours ? 'Tu as une séance commencée, reprends où tu en étais.'
+    : aVenir ? `Ton programme commence le ${enJour(debut)}. Une séance avant cette date est un essai, elle ne fait pas avancer les semaines.`
     : faiteAujourdhui ? `Séance faite aujourd'hui, récupère jusqu'à ${noms[prochainJour]}.`
     : jourPrevu ? "C'est un de tes jours d'entraînement."
     : `Aujourd'hui est un jour de repos, la prochaine séance prévue est ${noms[prochainJour]}.`
@@ -84,7 +88,7 @@ export default function Accueil({ donnees, cardio, ouvrir }: { donnees: Donnees;
       </ul>
       {retires.length > 0 && <p className="raison">Retiré 2 semaines à cause d'une douleur : {retires.map(l => exo(l.exercice).nom).join(', ')}. Si elle persiste, consulte un médecin.</p>}
       <p className="note">Environ 45 min, échauffement et retour au calme compris.</p>
-      <div className="bas"><button className={faiteAujourdhui && !enCours ? 'secondaire' : 'principal'} onClick={commencer}>{enCours ? 'Reprendre' : faiteAujourdhui ? 'Faire une autre séance' : 'Commencer'}</button></div>
+      <div className="bas"><button className={(faiteAujourdhui || aVenir) && !enCours ? 'secondaire' : 'principal'} onClick={commencer}>{enCours ? 'Reprendre' : aVenir ? "Faire un essai" : faiteAujourdhui ? 'Faire une autre séance' : 'Commencer'}</button></div>
       <details className="marche">
         <summary>+ Noter ma marche · {marche.moderees} / {objectifCardio(sem)} min cette semaine</summary>
         <SaisieMarche />
