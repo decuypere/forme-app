@@ -144,3 +144,6 @@ main.seance { padding-bottom:1rem; }
 .appel { flex:1; display:flex; align-items:center; justify-content:center; min-height:3.75rem; border-radius:.75rem; background:var(--rouge); color:var(--fond); font-weight:700; text-decoration:none; }
 .force { list-style:none; padding:0; } .force li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.55rem 0; border-bottom:1px solid color-mix(in srgb, var(--doux) 25%, transparent); }
 .force small { display:block; color:var(--doux); } .force b { white-space:nowrap; font-size:1.2rem; font-variant-numeric:tabular-nums; }
+.seance .repos strong.fin { font-size:3rem; }
+.securite .arret { width:100%; margin-top:.5rem; min-height:3.75rem; background:var(--rouge); border-color:var(--rouge); color:var(--fond); font-size:1.15rem; }
+.barre .secondaire { margin:.25rem 0; }
