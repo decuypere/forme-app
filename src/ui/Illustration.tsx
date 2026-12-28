@@ -24,10 +24,10 @@ function Membre({ a, b, la, lb, cl }: { a: Point; b: Point; la: number; lb: numb
 /** Sens du regard, perpendiculaire à l'axe cou-tête (vaut debout, penché, à plat ventre et sur le dos). */
 const regard = (pose: Pose): Point => { const [x, y] = unite(pose.s, pose.h); return [-y, x] }
 
-function Jambe({ hanche, genou, pied, face, vers, cl }: { hanche: Point; genou: Point; pied: Point; face: boolean; vers: Point; cl: string }) {
+function Jambe({ hanche, genou, pied, face, vers, cl, pointe }: { hanche: Point; genou: Point; pied: Point; face: boolean; vers: Point; cl: string; pointe?: Point }) {
   const [dx, dy] = unite(genou, pied)
   // tibia plutôt vertical : pied à plat vers l'avant ; tibia couché : pointe vers le sol (ou le plafond sur le dos)
-  const bout: Point = face ? plus(pied, pied[0] < 50 ? -2 : 2, 1.2)
+  const bout: Point = pointe ? pointe : face ? plus(pied, pied[0] < 50 ? -2 : 2, 1.2)
     : Math.abs(dy) > Math.abs(dx) ? plus(pied, 5.5, 1) : plus(pied, 0.5, vers[1] < -0.5 ? -4 : 4)
   return (
     <g className={cl}>
@@ -122,7 +122,7 @@ function Figure({ pose, avant, poses, titre, cadre }: { pose: Pose; avant?: Pose
         {poses.mur && <rect className="mur" x={poses.mur} y={cadre[1]} width="3" height={94 - cadre[1]} />}
         {bras2}
         {jambe2}
-        <Jambe cl="" hanche={plus(p, -hx, 0)} genou={pose.k1} pied={pose.f1} face={face} vers={vers} />
+        <Jambe cl="" hanche={plus(p, -hx, 0)} genou={pose.k1} pied={pose.f1} face={face} vers={vers} pointe={pose.o1} />
         <Membre a={s} b={p} la={face ? 14 : 10} lb={face ? 10 : 9} cl="haut" />
         <Membre a={[p[0] + (s[0] - p[0]) * 0.18, p[1] + (s[1] - p[1]) * 0.18]} b={p} la={face ? 10.4 : 9.4} lb={face ? 10.4 : 9.4} cl="short" />
         <Tete pose={pose} face={de_face} />
@@ -137,8 +137,8 @@ function Figure({ pose, avant, poses, titre, cadre }: { pose: Pose; avant?: Pose
 }
 
 /** Cadrage commun aux deux positions, au plus près du personnage. */
-function cadrer({ debut, fin, mur }: Exercice['poses']) {
-  const pts = [debut, fin].flatMap(o => Object.values(o).flatMap(v => (Array.isArray(v[0]) ? (v as Point[]) : [v as Point])))
+function cadrer({ debut, fin, mur, inter = [] }: Exercice['poses']) {
+  const pts = [debut, ...inter, fin].flatMap(o => Object.values(o).flatMap(v => (Array.isArray(v[0]) ? (v as Point[]) : [v as Point])))
   const xs = pts.map(q => q[0]).concat(mur ? [mur + 3] : [])
   const gauche = Math.min(...xs) - 11, droite = Math.max(...xs) + 11
   const haut = Math.min(...pts.map(q => q[1])) - 10
@@ -150,13 +150,14 @@ function cadrer({ debut, fin, mur }: Exercice['poses']) {
   return [x, haut, largeur, hauteur].map(v => Math.round(v))
 }
 
-export default function Illustration({ exercice }: { exercice: Exercice }) {
+export default function Illustration({ exercice }: { exercice: Pick<Exercice, 'poses' | 'illustrationDouteuse'> }) {
   const { poses } = exercice
   const cadre = cadrer(poses)
   const large = cadre[2] / cadre[3] > 1.25 // mouvements au sol : une image par ligne
   return (
     <div className={large ? 'illustrations large' : 'illustrations'}>
       <Figure pose={poses.debut} poses={poses} titre="Début" cadre={cadre} />
+      {poses.inter?.map((x, i) => <Figure key={i} pose={x} poses={poses} titre={`Étape ${i + 2}`} cadre={cadre} />)}
       <Figure pose={poses.fin} avant={poses.debut} poses={poses} titre="Fin" cadre={cadre} />
       <p className="note">{poses.face ? 'Vue de face.' : 'Vue de côté.'}</p>
       {exercice.illustrationDouteuse && <p className="definition">Illustration pas assez claire. {exercice.illustrationDouteuse}</p>}

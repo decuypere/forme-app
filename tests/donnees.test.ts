@@ -93,6 +93,7 @@ describe('glossaire', () => {
     for (const g of glossaire) {
       for (const t of [g.fr, g.en, g.depart, g.faire, g.cle]) expect(t.length, g.en).toBeGreaterThan(3)
       const fiche = (g as { fiche?: string }).fiche
+      expect('poses' in g || !!fiche, g.en).toBe(true)
       if (fiche) expect(exercices.some(e => e.id === fiche), fiche).toBe(true)
     }
   })

@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import glossaire from '../data/mouvements.json'
+import { exercices } from '../lib/programme'
+import type { Exercice } from '../lib/types'
+import Illustration from './Illustration'
 
-interface Entree { outil: string; zone: string; en: string; fr: string; depart: string; faire: string; cle: string; prudence?: string; fiche?: string }
-const entrees: Entree[] = glossaire
+interface Entree { outil: string; zone: string; en: string; fr: string; depart: string; faire: string; cle: string; prudence?: string; fiche?: string; poses?: Exercice['poses']; douteuse?: string }
+const entrees = glossaire as unknown as Entree[]
+// le dessin propre au mouvement passe avant celui de la fiche (matériel différent)
+const dessin = (x: Entree) => (x.poses ? { poses: x.poses, illustrationDouteuse: x.douteuse } : exercices.find(e => e.id === x.fiche)!)
 const zones = ['Bas du corps', 'Poussée', 'Tirage', 'Tronc', 'Corps entier']
 const outils = [['elastique', 'Élastique'], ['kettlebell', 'Kettlebell']] as const
 const simple = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -27,10 +32,11 @@ export default function Glossaire({ ouvrir }: { ouvrir: (fiche: string) => void 
               <details className="section" key={x.outil + x.en}>
                 <summary><span>{x.fr}<small lang="en">{x.en}{mot && ` · ${x.outil === 'elastique' ? 'Élastique' : 'Kettlebell'}`}</small></span></summary>
                 {x.prudence && <p className="raison">{x.prudence}</p>}
+                <Illustration exercice={dessin(x)} />
                 <p><b>Départ :</b> {x.depart}</p>
                 <p><b>Mouvement :</b> {x.faire}</p>
                 <p><b>Point clé :</b> {x.cle}</p>
-                {x.fiche && <button onClick={() => ouvrir(x.fiche!)}>Voir la fiche avec dessin</button>}
+                {x.fiche && <button onClick={() => ouvrir(x.fiche!)}>Voir la fiche détaillée</button>}
               </details>
             ))}
           </section>
