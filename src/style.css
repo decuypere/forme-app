@@ -149,3 +149,4 @@ main.seance { padding-bottom:1rem; }
 .barre .secondaire { margin:.25rem 0; }
 .video a { display:flex; align-items:center; justify-content:center; min-height:3rem; border-radius:.75rem; border:2px solid var(--vert); font-weight:700; }
 .video small { display:block; margin-top:.35rem; color:var(--doux); }
+.section > summary span small { display:block; }

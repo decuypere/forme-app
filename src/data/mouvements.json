@@ -1,0 +1,373 @@
+[
+ {
+  "outil": "elastique",
+  "zone": "Bas du corps",
+  "en": "Band squat",
+  "fr": "Squat à l'élastique",
+  "depart": "Debout sur la boucle, pieds largeur des hanches, l'autre bout tenu aux épaules.",
+  "faire": "Recule les fesses et descends en 3 secondes, puis souffle en poussant le sol pour remonter.",
+  "cle": "Genoux dans l'axe des pieds, talons au sol, dos droit."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Bas du corps",
+  "en": "Romanian deadlift",
+  "fr": "Soulevé de terre roumain (jambes presque tendues)",
+  "depart": "Debout sur la boucle, l'autre bout dans les mains, bras longs, genoux déverrouillés.",
+  "faire": "Recule les fesses en gardant le dos plat jusqu'à sentir l'arrière des cuisses, puis avance le bassin pour te redresser.",
+  "cle": "Le mouvement vient des hanches, pas du dos."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Bas du corps",
+  "en": "Lunge",
+  "fr": "Fente",
+  "depart": "Un pied sur la boucle, l'autre loin derrière, l'autre bout aux épaules.",
+  "faire": "Descends le genou arrière vers le sol, puis pousse sur le pied avant.",
+  "cle": "Buste droit. Tiens-toi à un mur si tu vacilles."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Bas du corps",
+  "en": "Donkey kick (leg lift)",
+  "fr": "Extension de hanche à quatre pattes",
+  "depart": "À quatre pattes, boucle sous la plante d'un pied et tenue sous les mains.",
+  "faire": "Pousse ce pied vers l'arrière et le haut, puis reviens sans poser le genou brutalement.",
+  "cle": "Le bassin reste face au sol, le bas du dos ne se creuse pas.",
+  "prudence": "La boucle peut glisser : semelle qui accroche, visage hors du trajet."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Bas du corps",
+  "en": "Seated calf extension",
+  "fr": "Extension des mollets assis",
+  "depart": "Assis, jambes tendues, boucle autour de la plante des pieds, tenue à deux mains.",
+  "faire": "Pousse les orteils vers l'avant, marque un arrêt, reviens lentement.",
+  "cle": "Seules les chevilles bougent.",
+  "prudence": "Si la boucle glisse, elle revient vers le visage : garde des chaussures qui accrochent."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Push-up (band resisted)",
+  "fr": "Pompes avec élastique",
+  "depart": "En position de pompe, la boucle passe dans le haut du dos et sous les mains.",
+  "faire": "Descends la poitrine d'un bloc, puis repousse en soufflant.",
+  "cle": "Corps droit des talons à la tête. Maîtrise d'abord la pompe sans élastique.",
+  "fiche": "pompes"
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Chest press",
+  "fr": "Développé poitrine, élastique dans le dos",
+  "depart": "Debout, boucle derrière le haut du dos, un bout dans chaque main à hauteur de poitrine.",
+  "faire": "Pousse les mains droit devant, puis reviens en 3 secondes.",
+  "cle": "Poignets droits, épaules basses, côtes rentrées."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Half-kneeling press",
+  "fr": "Développé un genou au sol",
+  "depart": "Un genou posé sur la boucle, la main du même côté tient l'autre bout à l'épaule.",
+  "faire": "Pousse vers le haut et légèrement devant, puis reviens lentement.",
+  "cle": "Fessier serré, pas de cambrure.",
+  "prudence": "Visage à l'écart du trajet de la boucle.",
+  "fiche": "developpe-elastique"
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Overhead (shoulder) press",
+  "fr": "Développé épaules debout",
+  "depart": "Debout sur la boucle, l'autre bout aux épaules, coudes sous les poignets.",
+  "faire": "Pousse au-dessus de la tête, puis redescends aux épaules.",
+  "cle": "Ventre et fessiers serrés pour ne pas te cambrer.",
+  "prudence": "Si l'épaule gêne en hauteur, arrête-toi avant."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Front raise",
+  "fr": "Élévation avant",
+  "depart": "Debout sur la boucle, l'autre bout devant les cuisses.",
+  "faire": "Monte les bras presque tendus jusqu'à hauteur d'épaules, puis freine la descente.",
+  "cle": "Pas d'élan, épaules loin des oreilles."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Lateral raise",
+  "fr": "Élévation latérale",
+  "depart": "Un pied sur la boucle, l'autre bout dans la main du côté opposé ou du même côté.",
+  "faire": "Monte le bras sur le côté jusqu'à hauteur d'épaule, puis redescends lentement.",
+  "cle": "Coude légèrement plié, pas plus haut que l'épaule."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Overhead triceps extension",
+  "fr": "Extension des triceps au-dessus de la tête",
+  "depart": "Boucle sous un pied placé derrière, l'autre bout dans les mains derrière la nuque.",
+  "faire": "Tends les coudes vers le plafond, puis replie-les lentement.",
+  "cle": "Seuls les avant-bras bougent.",
+  "prudence": "La boucle passe près de la tête : tiens-la fermement."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Poussée",
+  "en": "Triceps kickback",
+  "fr": "Extension des triceps buste penché",
+  "depart": "Debout sur la boucle, buste penché dos plat, coudes collés au corps.",
+  "faire": "Tends les coudes vers l'arrière, marque un arrêt, reviens.",
+  "cle": "Le haut du bras ne bouge pas."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Bent-over row",
+  "fr": "Tirage buste penché",
+  "depart": "Debout sur la boucle, hanches reculées, dos plat, bras tendus.",
+  "faire": "Tire les coudes vers les hanches, puis redescends en 3 secondes.",
+  "cle": "Le buste ne bouge pas.",
+  "fiche": "rowing-elastique"
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Seated row",
+  "fr": "Tirage assis",
+  "depart": "Assis, jambes presque tendues, boucle autour des deux pieds.",
+  "faire": "Tire les mains vers le ventre en serrant les omoplates, puis reviens lentement.",
+  "cle": "Dos droit, sans te balancer.",
+  "prudence": "La boucle peut quitter les pieds et fouetter le visage. Préfère le tirage buste penché."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Band pull-apart",
+  "fr": "Écarté à l'élastique",
+  "depart": "Debout, boucle tenue devant la poitrine, bras presque tendus.",
+  "faire": "Écarte les mains en serrant les omoplates, puis reviens lentement.",
+  "cle": "Épaules basses, côtes rentrées.",
+  "prudence": "Jamais à hauteur des yeux.",
+  "fiche": "ecarte-elastique"
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Bent-over lateral raise",
+  "fr": "Élévation latérale buste penché",
+  "depart": "Debout sur la boucle, buste penché, dos plat.",
+  "faire": "Ouvre les bras sur les côtés jusqu'à hauteur du dos, puis redescends.",
+  "cle": "Coudes souples, pas d'élan."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "One-arm lat pulldown",
+  "fr": "Tirage vertical à un bras",
+  "depart": "Boucle tenue au-dessus de la tête, une main reste fixe.",
+  "faire": "Tire l'autre coude vers les côtes en descendant, puis remonte lentement.",
+  "cle": "La main fixe ne bouge pas.",
+  "prudence": "La boucle reste devant ou au-dessus de la tête, jamais tendue contre la nuque."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Biceps curl",
+  "fr": "Flexion des biceps",
+  "depart": "Debout sur la boucle, l'autre bout en main, paumes vers l'avant.",
+  "faire": "Plie les coudes pour monter les mains, puis freine la descente.",
+  "cle": "Coudes collés au corps, pas de balancement."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tirage",
+  "en": "Upright row",
+  "fr": "Tirage menton",
+  "depart": "Debout sur la boucle, mains devant les cuisses, écartées.",
+  "faire": "Monte les coudes sur les côtés, puis redescends.",
+  "cle": "Coudes toujours sous la hauteur des épaules.",
+  "prudence": "Peut irriter l'épaule. En cas de gêne, choisis l'écarté ou l'élévation latérale."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tronc",
+  "en": "Crunch",
+  "fr": "Enroulement du buste (sans élastique)",
+  "depart": "Sur le dos, genoux pliés, mains près des tempes.",
+  "faire": "Souffle et décolle les omoplates, puis repose lentement.",
+  "cle": "Ne tire pas sur la nuque."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Tronc",
+  "en": "Side bend",
+  "fr": "Flexion latérale du buste",
+  "depart": "Debout sur la boucle, un bout dans une main le long du corps.",
+  "faire": "Penche-toi du côté opposé à la boucle, puis reviens.",
+  "cle": "Mouvement lent, sans pivoter."
+ },
+ {
+  "outil": "elastique",
+  "zone": "Corps entier",
+  "en": "Thruster",
+  "fr": "Squat puis développé",
+  "depart": "Debout sur la boucle, l'autre bout aux épaules.",
+  "faire": "Descends en squat, puis en remontant pousse les mains au-dessus de la tête.",
+  "cle": "Un seul geste fluide, ventre serré."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Bas du corps",
+  "en": "Kettlebell deadlift",
+  "fr": "Soulevé de terre",
+  "depart": "Kettlebell entre les chevilles, hanches reculées, dos plat.",
+  "faire": "Pousse le sol, termine debout fessiers serrés, puis repose en reculant les fesses.",
+  "cle": "La charge reste entre les pieds.",
+  "fiche": "souleve-kb"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Bas du corps",
+  "en": "Goblet squat",
+  "fr": "Squat gobelet (kettlebell à la poitrine)",
+  "depart": "Kettlebell contre la poitrine, pieds un peu plus larges que les hanches.",
+  "faire": "Descends en 3 secondes, coudes entre les genoux, puis remonte.",
+  "cle": "Talons au sol, dos droit.",
+  "fiche": "squat-goblet"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Bas du corps",
+  "en": "Staggered-stance deadlift",
+  "fr": "Soulevé de terre pieds décalés",
+  "depart": "Un pied en avant porte le poids, l'autre pose la pointe en arrière.",
+  "faire": "Recule les fesses jusqu'à la kettlebell, puis redresse-toi.",
+  "cle": "Hanches face au sol, dos plat.",
+  "fiche": "souleve-decale"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Bas du corps",
+  "en": "Reverse lunge",
+  "fr": "Fente arrière",
+  "depart": "Debout, kettlebell à la poitrine.",
+  "faire": "Recule un pied, descends le genou, puis reviens en poussant sur le pied avant.",
+  "cle": "Apprends la fente sans charge d'abord.",
+  "fiche": "fente-arriere"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Poussée",
+  "en": "One-arm overhead press",
+  "fr": "Développé à un bras",
+  "depart": "Kettlebell à l'épaule, poignet droit, coude sous la main.",
+  "faire": "Pousse au-dessus de la tête, puis redescends à l'épaule.",
+  "cle": "Ne te penche pas sur le côté.",
+  "fiche": "developpe-kb"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Poussée",
+  "en": "Push press",
+  "fr": "Développé avec impulsion des jambes",
+  "depart": "Kettlebell à l'épaule.",
+  "faire": "Plie un peu les genoux, tends les jambes d'un coup et accompagne la kettlebell en haut.",
+  "cle": "Les jambes lancent, le bras finit.",
+  "prudence": "Demande un développé strict déjà bien maîtrisé."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Poussée",
+  "en": "Halo",
+  "fr": "Halo (tour de tête)",
+  "depart": "Debout, kettlebell tenue à deux mains devant la poitrine, anse vers le bas.",
+  "faire": "Fais-la tourner lentement autour de la tête, dans un sens puis l'autre.",
+  "cle": "Le buste reste immobile, coudes proches.",
+  "prudence": "La charge passe près de la tête : très lentement."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Tirage",
+  "en": "One-arm row",
+  "fr": "Tirage à un bras",
+  "depart": "Un pied devant, buste penché, avant-bras libre sur la cuisse.",
+  "faire": "Tire le coude vers la hanche, puis redescends en 3 secondes.",
+  "cle": "Les épaules restent face au sol.",
+  "fiche": "rowing-kb"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Tronc",
+  "en": "Around the world",
+  "fr": "Tour de taille",
+  "depart": "Debout, kettlebell dans une main.",
+  "faire": "Passe-la d'une main à l'autre autour de la taille, puis change de sens.",
+  "cle": "Bassin immobile, ventre serré.",
+  "prudence": "Fais-le loin de tes orteils, sur un sol dégagé."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Tronc",
+  "en": "Suitcase carry",
+  "fr": "Porté valise",
+  "depart": "Kettlebell dans une seule main, le long du corps.",
+  "faire": "Marche lentement en restant droit, puis change de main.",
+  "cle": "Épaules à la même hauteur.",
+  "fiche": "porte-valise"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Tronc",
+  "en": "Goblet carry",
+  "fr": "Porté contre la poitrine",
+  "depart": "Kettlebell contre la poitrine à deux mains.",
+  "faire": "Marche lentement en respirant.",
+  "cle": "Ne te penche pas en arrière.",
+  "fiche": "porte-poitrine"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Corps entier",
+  "en": "Kettlebell swing",
+  "fr": "Balancé",
+  "depart": "Kettlebell un peu devant toi, hanches reculées, dos plat.",
+  "faire": "Envoie-la entre les cuisses, puis claque les hanches vers l'avant : elle monte vers la poitrine.",
+  "cle": "La force vient des hanches, pas des bras.",
+  "prudence": "Dans ton programme, il se débloque sous conditions (voir la fiche).",
+  "fiche": "swing"
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Corps entier",
+  "en": "Clean",
+  "fr": "Épaulé",
+  "depart": "Kettlebell au sol devant toi, une main sur l'anse.",
+  "faire": "D'un coup de hanches, amène-la à l'épaule en gardant le coude près du corps.",
+  "cle": "La kettlebell s'enroule autour de l'avant-bras, sans le frapper.",
+  "prudence": "Technique avancée, hors de ton programme : à apprendre avec un coach, à vide d'abord."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Corps entier",
+  "en": "Snatch",
+  "fr": "Arraché",
+  "depart": "Comme pour le balancé, à une main.",
+  "faire": "D'un coup de hanches, monte la kettlebell en un seul geste jusqu'au-dessus de la tête.",
+  "cle": "Bras tendu et stable en haut avant de redescendre.",
+  "prudence": "Technique avancée, hors de ton programme : à apprendre avec un coach, à vide d'abord."
+ },
+ {
+  "outil": "kettlebell",
+  "zone": "Corps entier",
+  "en": "Turkish get-up",
+  "fr": "Relevé turc",
+  "depart": "Allongé, kettlebell tenue bras tendu vers le plafond.",
+  "faire": "Relève-toi par étapes (coude, main, genou, debout) sans la quitter des yeux, puis fais le chemin inverse.",
+  "cle": "Bras toujours vertical.",
+  "prudence": "Technique avancée, hors de ton programme : à apprendre avec un coach, à vide d'abord."
+ }
+]

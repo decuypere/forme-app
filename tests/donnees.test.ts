@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { contenuSeance, exercices, exo, joursValides, longueurMaxCm, lundiDeDepart, programme, semaineCourante, variantePlusFacile } from '../src/lib/programme'
 import { db, exporter, importer } from '../src/lib/db'
+import glossaire from '../src/data/mouvements.json'
 import videos from '../src/data/videos.json'
 
 const seances = ['A', 'B', 'C'] as const
@@ -82,6 +83,17 @@ describe('vidéos proposées', () => {
       expect(connus.has(id), id).toBe(true)
       expect(v.url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/)
       expect(v.titre.length).toBeGreaterThan(3)
+    }
+  })
+})
+
+describe('glossaire', () => {
+  it('donne un nom français et anglais, sans tiret cadratin, et vise des fiches existantes', () => {
+    expect(JSON.stringify(glossaire)).not.toContain('—')
+    for (const g of glossaire) {
+      for (const t of [g.fr, g.en, g.depart, g.faire, g.cle]) expect(t.length, g.en).toBeGreaterThan(3)
+      const fiche = (g as { fiche?: string }).fiche
+      if (fiche) expect(exercices.some(e => e.id === fiche), fiche).toBe(true)
     }
   })
 })
