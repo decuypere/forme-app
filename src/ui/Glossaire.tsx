@@ -23,6 +23,12 @@ export default function Glossaire({ ouvrir }: { ouvrir: (fiche: string) => void 
         <input type="search" value={mot} onChange={e => setMot(e.target.value)} />
       </label>
       {!mot && <div className="choix">{outils.map(([id, nom]) => <button key={id} aria-pressed={outil === id} onClick={() => setOutil(id)}>{nom}</button>)}</div>}
+      {!mot && outil === 'kettlebell' && (
+        <p className="video">
+          <a href="https://www.womenshealthmag.com/uk/fitness/workouts/a708012/kettlebell-exercises/" target="_blank" rel="noreferrer">Voir des vidéos kettlebell</a>
+          <small>Article de Women's Health (en anglais). Réseau nécessaire. En cas de différence, suis la fiche.</small>
+        </p>
+      )}
       {zones.map(zone => {
         const ici = liste.filter(x => x.zone === zone)
         return ici.length > 0 && (
